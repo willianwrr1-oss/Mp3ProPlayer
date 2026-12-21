@@ -46,6 +46,8 @@ import com.willian.mp3pro.ui.MiniPlayer
 import com.willian.mp3pro.ui.Mp3ProTheme
 import com.willian.mp3pro.ui.PlayerScreen
 import com.willian.mp3pro.ui.SettingsDialog
+import com.willian.mp3pro.ui.UpdateScreen
+import com.willian.mp3pro.update.Updater
 
 class MainActivity : ComponentActivity() {
 
@@ -53,11 +55,19 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Apaga o APK que sobrou de uma atualização anterior (instalada ou desistida).
+        Updater.cleanup(this)
         setContent {
             Mp3ProTheme {
                 AppRoot(vm)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Busca automática de versão nova, conforme a frequência escolhida na tela Update.
+        Updater.autoCheckIfDue(this)
     }
 }
 
@@ -67,7 +77,9 @@ private fun AppRoot(vm: MainViewModel) {
     var showPlayer by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
+    var showUpdate by remember { mutableStateOf(false) }
     val shareUrl by vm.shareUrl.collectAsStateWithLifecycle()
+    val upd by Updater.ui.collectAsStateWithLifecycle()
 
     // Android 13+: pede permissão para mostrar a notificação de reprodução.
     val notificationPermission = rememberLauncherForActivityResult(
@@ -132,7 +144,9 @@ private fun AppRoot(vm: MainViewModel) {
                         vm = vm,
                         onOpenSettings = { showSettings = true },
                         onOpenAbout = { showAbout = true },
-                        onShowDownloads = { tab = 1 }
+                        onShowDownloads = { tab = 1 },
+                        updateBadge = upd.hasNew,
+                        onOpenUpdate = { showUpdate = true }
                     )
                     1 -> DownloadsScreen(vm)
                     2 -> LocalScreen(vm)
@@ -143,6 +157,10 @@ private fun AppRoot(vm: MainViewModel) {
 
         if (showPlayer) {
             PlayerScreen(controller = vm.player, onClose = { showPlayer = false })
+        }
+
+        if (showUpdate) {
+            UpdateScreen(onClose = { showUpdate = false })
         }
     }
 

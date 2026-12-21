@@ -61,7 +61,9 @@ fun LibraryScreen(
     vm: MainViewModel,
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
-    onShowDownloads: () -> Unit
+    onShowDownloads: () -> Unit,
+    updateBadge: Boolean = false,
+    onOpenUpdate: () -> Unit = {}
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val lib by vm.library.collectAsStateWithLifecycle()
@@ -98,6 +100,12 @@ fun LibraryScreen(
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = "Mais opções")
                     }
+                    if (updateBadge) {
+                        // Selo de versão nova sobre o ícone do menu.
+                        Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp)) {
+                            UpdateBadge(12.dp)
+                        }
+                    }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
                             text = { Text("Link da pasta do OneDrive") },
@@ -105,6 +113,15 @@ fun LibraryScreen(
                             onClick = {
                                 menuOpen = false
                                 onOpenSettings()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Update") },
+                            leadingIcon = { Icon(Icons.Filled.Download, contentDescription = null) },
+                            trailingIcon = { if (updateBadge) UpdateBadge(14.dp) },
+                            onClick = {
+                                menuOpen = false
+                                onOpenUpdate()
                             }
                         )
                         DropdownMenuItem(

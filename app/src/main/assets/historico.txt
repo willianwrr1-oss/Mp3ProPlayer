@@ -1,0 +1,10 @@
+## 1.6.0 - 21/12/2026
+- Novo item "Update" no menu ⋮ da aba OneDrive: procura a versão nova nas Releases do GitHub e atualiza o app por cima, sem apagar suas músicas baixadas.
+- Selo verde pulsante no menu quando existe versão nova (some ao ignorar a versão).
+- Busca automática à escolha: só quando eu pedir, ao abrir o app, uma vez por dia ou por semana, com horário.
+- "Atualizar agora" baixa dentro do app, com barra de progresso, e abre o instalador do Android. O APK baixado é apagado na abertura seguinte.
+
+## 1.5.0 - 05/11/2026
+- Botões de equalizador no Android Auto (EQ anterior, EQ próximo, efeitos ligados/desligados).
+- Medidores de VU e espectro no skin rolo.
+- Busca de letra com LRCLIB, NetEase e texto simples como reserva.

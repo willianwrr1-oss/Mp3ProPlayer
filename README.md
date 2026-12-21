@@ -42,6 +42,17 @@ O projeto traz uma chave de assinatura fixa (`app/mp3pro.jks`), e o número da v
 
 Na primeira vez com esta chave, desinstale a versão antiga do celular (ela foi assinada com outra chave) e instale a nova. Depois disso, é só instalar por cima.
 
+## Update pelo GitHub (a partir da 1.6.0)
+
+No menu ⋮ da aba OneDrive, o item **Update** procura a versão nova nas Releases do repositório (que precisa ser **público**) e atualiza o app por cima, sem abrir o navegador. Quando há versão nova, um selo verde pulsante aparece sobre o menu.
+
+- **Publicar uma versão nova:** escreva um bloco novo no topo de `app/src/main/assets/historico.txt` (título `## 1.7.0 - data` e uma linha por novidade) e suba os arquivos. O fluxo "Gerar APK" lê esse número, compila e publica uma Release com a tag `v<versão>-<código>` e o arquivo `Mp3ProPlayer.apk`. O texto da Release vem do mesmo bloco.
+- **Código da versão:** é calculado no fluxo (minutos desde 1970) e sempre cresce. Não use mais o número da execução.
+- **Primeira vez:** a 1.6.0 precisa ser instalada manualmente (baixe o `Mp3ProPlayer.apk` na aba Releases). Da versão seguinte em diante, o Update instala por dentro do app.
+- **Permissão:** na primeira atualização o Android pede "Permitir desta fonte"; ative, volte ao app e toque de novo em Atualizar agora. A confirmação final da instalação aparece sempre.
+- **Busca automática:** só quando pedir, ao abrir o app, uma vez por dia ou por semana (com horário). Só roda com o app aberto.
+- O APK baixado fica em `cache/update/` e é apagado na abertura seguinte do app.
+
 A chave fica dentro do repositório e serve apenas para instalar o app direto no seu celular. Ela não serve para publicar na Play Store.
 
 ## Link da pasta do OneDrive
@@ -74,6 +85,8 @@ A transcrição por IA (Whisper) está preparada no código (`lyrics/`), mas des
 1. Instale o app e abra uma vez. Na aba "Celular", conceda a permissão "Música e áudio" se quiser ver as músicas do aparelho no carro.
 2. Como o app é instalado por APK (e não pela Play Store), o Android Auto só o mostra com uma opção de desenvolvedor ligada: abra o app Android Auto no celular, toque dez vezes em "Versão", abra o menu ⋮ > "Configurações do desenvolvedor" e ative "Fontes desconhecidas".
 3. Conecte o celular ao carro. O "MP3 Pro Player" aparece na lista de aplicativos de mídia.
+
+Equalizador no carro: o player do Android Auto ganha três botões: EQ anterior, EQ: <preset> (próximo) e Efeitos ligados/desligados. Eles trocam os presets do app (Plano, Pop, Rock, Eletrônica, Vocal, Graves++, Agudos+, Turbo). O Android Auto não permite telas próprias nem controles deslizantes, então os ajustes finos das 6 faixas continuam só no celular.
 
 Limites: pastas escolhidas pelo seletor (SAF) não aparecem no carro; só Baixadas, OneDrive e as músicas indexadas pelo Android. As músicas do OneDrive precisam de internet no celular, a menos que já estejam baixadas.
 

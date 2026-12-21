@@ -8,6 +8,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Número da versão = primeiro título "## x.y.z" do histórico de versões do app.
+val appVersionName: String = file("src/main/assets/historico.txt").readLines()
+    .firstNotNullOfOrNull { Regex("^##\\s+(\\d+(?:\\.\\d+)*)").find(it)?.groupValues?.get(1) }
+    ?: "1.0.0"
+
 android {
     namespace = "com.willian.mp3pro"
     compileSdk = 34
@@ -16,10 +21,16 @@ android {
         applicationId = "com.willian.mp3pro"
         minSdk = 33
         targetSdk = 34
-        // No GitHub, o número da execução sobe a cada compilação: o Android só atualiza
-        // por cima quando o versionCode é maior ou igual ao instalado.
-        versionCode = maxOf(2, System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 2)
-        versionName = "1.5.0"
+        // No GitHub, o workflow calcula VERSION_CODE (minutos desde 1970): sempre cresce, mesmo
+        // que o repositório seja recriado, e o Android só atualiza por cima se ele subir.
+        // Fora do GitHub (compilação local) cai no número da execução ou em 2.
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull()
+            ?: maxOf(2, System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 2)
+        // Fonte única da versão: primeiro "## x.y.z" de src/main/assets/historico.txt.
+        versionName = appVersionName
+
+        // Repositório de onde a função Update lê as Releases (o GitHub informa durante o build).
+        buildConfigField("String", "UPDATE_REPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: ""}\"")
 
         // Data da compilação, mostrada em "Sobre" como a data da última atualização.
         buildConfigField(
