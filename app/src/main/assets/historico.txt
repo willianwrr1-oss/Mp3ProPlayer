@@ -1,3 +1,7 @@
+## 1.9.0 - 22/12/2026
+- Novos visuais em tela cheia: "Deck cassete", com etiqueta escrita com o nome da música e visor verde, e "Rolo em alumínio", com medidores de ponteiro.
+- Saíram os visuais antigos (toca-discos de vinil, toca-fitas, gravador de rolo e clássico).
+
 ## 1.8.0 - 22/12/2026
 - Novo visual do player: "Toca-discos em nogueira", em tela cheia. O disco gira e o braço acompanha a música, do começo ao fim da faixa.
 - Espectro âmbar espelhado de 31 faixas.

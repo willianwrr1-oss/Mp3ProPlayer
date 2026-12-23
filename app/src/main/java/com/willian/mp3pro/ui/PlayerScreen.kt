@@ -52,7 +52,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.platform.LocalContext
 import com.willian.mp3pro.data.AppPrefs
 import com.willian.mp3pro.ui.skins.PlayerSkin
-import com.willian.mp3pro.ui.skins.SkinStage
 import com.willian.mp3pro.ui.skins.SomSkin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -89,9 +88,9 @@ fun PlayerScreen(controller: PlayerController, onClose: () -> Unit) {
     val duration = ui.durationMs.coerceAtLeast(1L).toFloat()
     val position = if (dragging) dragValue else ui.positionMs.toFloat().coerceIn(0f, duration)
 
-    // Estes visuais usam a tela inteira e têm os próprios controles.
+    // Os visuais usam a tela inteira e têm os próprios controles; a letra usa o layout comum abaixo.
     val pagina = skin.pagina
-    val fullSkin = pagina != null && !showLyrics
+    val fullSkin = !showLyrics
 
     Column(
         Modifier
@@ -168,7 +167,7 @@ fun PlayerScreen(controller: PlayerController, onClose: () -> Unit) {
             }
         }
 
-        if (fullSkin && pagina != null) {
+        if (fullSkin) {
             ui.error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
             }
@@ -178,22 +177,11 @@ fun PlayerScreen(controller: PlayerController, onClose: () -> Unit) {
             }
         } else {
         Spacer(Modifier.height(16.dp))
-        if (showLyrics) {
-            LyricsPanel(
-                ui = ui,
-                onSeek = { controller.seekTo(it) },
-                modifier = Modifier.fillMaxWidth(0.92f)
-            )
-        } else {
-            SkinStage(
-                skin = skin,
-                ui = ui,
-                onPrevious = { controller.previous() },
-                onToggle = { controller.togglePlay() },
-                onNext = { controller.next() },
-                modifier = Modifier.fillMaxWidth(0.92f)
-            )
-        }
+        LyricsPanel(
+            ui = ui,
+            onSeek = { controller.seekTo(it) },
+            modifier = Modifier.fillMaxWidth(0.92f)
+        )
 
         Spacer(Modifier.height(28.dp))
         Text(

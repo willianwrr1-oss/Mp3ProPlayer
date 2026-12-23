@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Deck cassete</title>
+<style>html,body{margin:0;height:100%;background:#0a0e14;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;user-select:none;-webkit-user-select:none}</style></head><body>
+<canvas id="c" aria-label="Deck cassete"></canvas>
+<script src="../comum/base.js"></script>
+<script>
+const teclas=[btn(86,772,158,124,()=>send('prev')),btn(268,772,158,124,toggle),btn(450,772,158,124,()=>send('next'))];
+tocarNaTela=(x,y)=>x>108&&x<892&&y>100&&y<620;
+function bobina(cubo,x,raio,ang){
+  const y=407,gr=g.createRadialGradient(x,y,40,x,y,raio);gr.addColorStop(0,'#4a2c1c');gr.addColorStop(1,'#6a4028');
+  disc(x,y,raio,gr);
+  for(let r=raio-3;r>48;r-=4){g.beginPath();g.arc(x,y,r,0,TAU);g.lineWidth=1;g.strokeStyle='rgba(190,125,85,.28)';g.stroke()}
+  const c=g.createConicGradient(-2.3,x,y);c.addColorStop(0,'rgba(255,215,180,.35)');c.addColorStop(.08,'rgba(255,215,180,0)');c.addColorStop(.5,'rgba(255,215,180,.2)');c.addColorStop(.58,'rgba(255,215,180,0)');c.addColorStop(.92,'rgba(255,215,180,0)');c.addColorStop(1,'rgba(255,215,180,.35)');
+  disc(x,y,raio,c);
+  g.save();g.translate(x,y);g.rotate(ang);g.drawImage(cubo,-60,-60);g.restore();
+}
+function visorB(){
+  const X=74,W=852,bw=W/31,base=1242,rows=14,h=92/rows;
+  for(let i=0;i<31;i++){
+    for(let j=0;j<rows;j++){const on=j<bands[i]*rows;g.fillStyle=on?(j/rows<.78?'#6effe8':'#ff963c'):'#0c2626';
+      if(on){g.shadowColor=g.fillStyle;g.shadowBlur=6}g.fillRect(X+i*bw+3,base-(j+1)*h+2,bw-6,h-2.5);g.shadowBlur=0}
+    g.fillStyle='#c8fff8';g.fillRect(X+i*bw+3,base-peaks[i]*92-2,bw-6,2.5);
+  }
+  [['20',0],['200',.33],['1k',.56],['5k',.79],['20k',1]].forEach(([s,f])=>text(s,X+8+(W-20)*f,1255,13,'#46beb4','center','sans-serif',false));
+}
+iniciar({fundo:'fundo.jpg',cubo:'cubo.png'},(img,t,dur,p)=>{
+  // etiqueta de papel com o nome da música
+  g.fillStyle='#20283a';g.textAlign='left';g.textBaseline='middle';
+  g.fillText(cabe(S.title||'Nada tocando',630,'italic bold 54px serif'),184,232);
+  g.fillStyle='#464c64';g.fillText(cabe(S.artist,630,'italic 32px serif'),186,288);
+  g.save();rr(234,334,532,146,66);g.clip();
+  bobina(img.cubo,334,122-50*p,S.turn*1.6);bobina(img.cubo,666,72+50*p,S.turn*2.2);
+  line([334,475],[666,470],3,'#54362a');
+  g.fillStyle='rgba(30,26,26,.55)';rr(430,372,140,70,6);g.fill();
+  for(let i=0;i<11;i++)line([440+i*12,376],[440+i*12,i%5?388:398],2,'rgba(225,225,225,.8)');
+  const v=g.createLinearGradient(234,334,766,480);v.addColorStop(.35,'rgba(255,255,255,0)');v.addColorStop(.5,'rgba(255,255,255,.13)');v.addColorStop(.65,'rgba(255,255,255,0)');
+  g.fillStyle=v;g.fillRect(234,334,532,146);g.restore();
+  icones(teclas);
+  text(fmt(t/1000),776,834,t>=6000000?56:72,'#ff9e38');
+  visorB();
+});
+</script></body></html>

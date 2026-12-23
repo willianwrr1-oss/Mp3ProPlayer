@@ -10,11 +10,11 @@ Player de MP3 para Android 13 ou superior que toca a pasta do OneDrive compartil
 - Toca mp3, m4a, aac, flac, wav, ogg, opus, amr, mka, weba, ac3, eac3 e 3gp. Formatos que o Android não decodifica, como wma e midi, não aparecem.
 - Toca em segundo plano, com notificação, controles na tela de bloqueio e fones Bluetooth.
 - Fila com aleatório e repetição (tudo / uma música).
-- Player com visuais retrô, que se trocam pelo ícone de paleta no canto superior direito da tela do player (a escolha fica salva):
-  - **Toca-discos de vinil**: o disco gira a 33⅓ rpm, acelera ao dar play e desacelera ao pausar; o braço desce sobre os sulcos e percorre o disco da borda até o centro conforme a música avança, e volta ao apoio ao pausar. Tocar no disco dá play/pausa.
-  - **Toca-fitas cassete**: os carretéis giram e a fita passa de um lado para o outro conforme a música avança; contador digital e teclas anterior, play/pausa e próxima (o play fica afundado enquanto toca).
-  - **Gravador de rolo**: dois carretéis grandes, mostradores analógicos de tempo decorrido e restante e as mesmas teclas.
-  - **Clássico**: o visual simples anterior.
+- Player com visuais em tela cheia, que se trocam pelo ícone de paleta no canto superior direito da tela do player (a escolha fica salva):
+  - **Toca-discos em nogueira**: o disco gira e o braço avança da borda até o rótulo conforme a música.
+  - **Deck cassete**: etiqueta com o nome da música, bobinas em movimento e visor verde de 31 faixas.
+  - **Rolo em alumínio**: carretéis, ponteiros VU e banco de dez medidores.
+  - **Aparelho de som Aurora**: toca-discos, deck, equalizador, osciloscópio e caixas.
 - Baixa músicas (uma a uma ou a pasta inteira) para ouvir sem internet; a aba "Baixadas" funciona sem conexão.
 - Aba "Baixadas": toque no ícone de seleção (ou segure o dedo sobre uma música) para marcar várias, use "selecionar todas" e exclua de uma vez, com confirmação.
 - Dois contadores de tamanho na aba "Baixadas": **Total baixado (histórico)**, que soma tudo o que já foi baixado e não diminui ao excluir, e **Na pasta agora**, que mostra só o que está guardado no momento.
