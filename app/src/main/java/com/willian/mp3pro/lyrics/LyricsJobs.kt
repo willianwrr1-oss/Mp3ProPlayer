@@ -94,9 +94,11 @@ object LyricsJobs {
         context: Context, mediaId: String, title: String, artist: String, durationMs: Long,
         active: () -> Unit, onTemp: (File) -> Unit
     ) {
-        // 0) letra pronta no LRCLIB: rápido e quase sempre mais correta
+        // 0) letra pronta, do próprio arquivo ou da internet: rápido e quase sempre mais correta
         _state.value = LyricsJobState(mediaId, LyricsStage.FETCH, 0, "Buscando a letra…")
-        val ready = LyricsFinder.find(title, artist, durationMs, active)
+        val own = FileLyrics.read(context, mediaId, durationMs)
+        active()
+        val ready = LyricsFinder.find(title, artist, durationMs, own, active)
         active()
         if (ready != null) {
             LyricsStore.save(mediaId, ready.lines, ready.source)

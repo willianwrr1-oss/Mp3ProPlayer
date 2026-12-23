@@ -121,6 +121,10 @@ object LyricsStore {
         text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }
             .map { LyricLine(-1L, it) }.toList()
 
+    /** A mesma letra sem os tempos. */
+    fun plainOf(lines: List<LyricLine>): List<LyricLine> =
+        lines.filter { it.text.isNotEmpty() }.map { LyricLine(-1L, it.text) }
+
     fun isPlain(lines: List<LyricLine>): Boolean = lines.isNotEmpty() && lines.all { it.timeMs < 0 }
 
     fun parse(text: String): List<LyricLine> =

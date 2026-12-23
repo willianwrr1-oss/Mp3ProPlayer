@@ -92,7 +92,7 @@ private fun AppRoot(vm: MainViewModel) {
     }
 
     // Letra automática: na primeira vez que uma música toca, se o usuário ligou a opção
-    // (ligada por padrão): busca no LRCLIB e salva no celular.
+    // (ligada por padrão): busca nas fontes de letra e salva no celular.
     val context = LocalContext.current
     val playing by vm.player.ui.collectAsStateWithLifecycle()
     val tried = remember { mutableSetOf<String>() } // não insiste em músicas sem letra

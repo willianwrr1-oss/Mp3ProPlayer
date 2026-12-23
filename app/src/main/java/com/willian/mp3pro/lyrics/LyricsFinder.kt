@@ -11,15 +11,23 @@ class InstrumentalException : IOException("Esta música consta como instrumental
 /**
  * Procura a letra em várias fontes e só aceita a que é mesmo da música: o título e o artista
  * precisam combinar e, para usar os tempos, a duração também.
- *  1. LRCLIB, com tempos;  2. NetEase, com tempos;  3. só o texto (LRCLIB ou lyrics.ovh).
+ *  1. o próprio arquivo;  2. LRCLIB;  3. Better Lyrics;  4. NetEase;  5. KuGou (todas com tempos);
+ *  6. só o texto (arquivo, LRCLIB ou lyrics.ovh).
  */
 object LyricsFinder {
     private const val EXCELLENT = 0.93
 
-    /** Bloqueante: use fora da thread principal. Null = nenhuma fonte tem a letra desta música. */
-    fun find(title: String, artist: String, durationMs: Long, checkCancelled: () -> Unit = {}): FoundLyrics? {
+    /**
+     * Bloqueante: use fora da thread principal. [own] é a letra que veio com o arquivo ([FileLyrics]).
+     * Null = nenhuma fonte tem a letra desta música.
+     */
+    fun find(
+        title: String, artist: String, durationMs: Long,
+        own: FoundLyrics? = null, checkCancelled: () -> Unit = {}
+    ): FoundLyrics? {
+        if (own != null && !LyricsStore.isPlain(own.lines)) return own
         val queries = LyricsMatch.queries(title, artist)
-        if (queries.isEmpty()) return null
+        if (queries.isEmpty()) return own
         var answered = 0
         var failed = 0
 
@@ -55,22 +63,36 @@ object LyricsFinder {
         }
         bestSynced()?.let { return result(it) }
 
-        // 2) NetEase: confere o nome antes de baixar a letra
-        val seen = HashSet<Long>()
-        for (q in listOf(queries.getOrElse(1) { main }, main).distinct()) {
-            val songs = ask { NetEase.search(q) } ?: break
-            val good = songs.filter { seen.add(it.remoteId) && score(it) > 0 }
-                .filter { (LyricsMatch.durationDiff(it, durationMs) ?: 0L) <= LyricsMatch.SYNC_TOLERANCE_MS }
-                .sortedByDescending { score(it) }
-            for (c in good.take(3)) {
-                val lines = ask { NetEase.lyrics(c.remoteId) } ?: continue
-                if (!LyricsStore.isPlain(lines) && LyricsMatch.linesFit(lines, durationMs)) {
-                    return FoundLyrics(lines, NetEase.NAME)
-                }
-            }
+        // 2) Better Lyrics: procura pelo nome exato e pela duração
+        val exactNames = queries.filter { it.artist.isNotEmpty() }.take(2)
+        for (q in exactNames.reversed()) {
+            val lines = (ask { listOf(BetterLyrics.fetch(q, durationMs)) } ?: break).first() ?: continue
+            if (LyricsMatch.linesFit(lines, durationMs)) return FoundLyrics(lines, BetterLyrics.NAME)
         }
 
-        // 3) só o texto: serve também o de outra gravação da mesma música
+        // 3) catálogos: confere o nome e a duração antes de baixar a letra
+        fun fromCatalog(
+            search: (LyricsQuery) -> List<LyricsCandidate>, lyrics: (LyricsCandidate) -> List<LyricLine>?
+        ): FoundLyrics? {
+            val seen = HashSet<String>()
+            for (q in listOf(queries.getOrElse(1) { main }, main).distinct()) {
+                val songs = ask { search(q) } ?: return null
+                val good = songs.filter { seen.add("${it.remoteId}${it.remoteKey}") && score(it) > 0 }
+                    .filter { (LyricsMatch.durationDiff(it, durationMs) ?: 0L) <= LyricsMatch.SYNC_TOLERANCE_MS }
+                    .sortedByDescending { score(it) }
+                for (c in good.take(3)) {
+                    val lines = ask { lyrics(c) } ?: continue
+                    if (!LyricsStore.isPlain(lines) && LyricsMatch.linesFit(lines, durationMs)) return FoundLyrics(lines, c.source)
+                }
+            }
+            return null
+        }
+        fromCatalog(NetEase::search, NetEase::lyrics)?.let { return it }
+        fromCatalog(KuGou::search, KuGou::lyrics)?.let { return it }
+
+        // 4) só o texto: o do arquivo primeiro
+        if (own != null) return own
+        // serve também o de outra gravação da mesma música
         val text = pool.filter { score(it) > 0 }.sortedByDescending { score(it) }
             .firstNotNullOfOrNull { c -> textOf(c)?.let { it to c.source } }
             ?: queries.filter { it.artist.isNotEmpty() }.take(2)
@@ -111,7 +133,13 @@ object LyricsFinder {
             all += fields
             all += ask { LrcLib.byText("${q.title} ${q.artist}".trim()) }.orEmpty()
         }
+        all += ask {
+            BetterLyrics.fetch(q, durationMs)?.let {
+                listOf(LyricsCandidate(BetterLyrics.NAME, q.title, q.artist, "", durationMs, it, null))
+            }.orEmpty()
+        }.orEmpty()
         all += ask { NetEase.search(q) }.orEmpty()
+        all += ask { KuGou.search(q) }.orEmpty()
         if (all.isEmpty() && error != null) {
             throw IOException("Sem resposta dos serviços de letras. Confira a internet e tente de novo.")
         }
@@ -121,9 +149,9 @@ object LyricsFinder {
                 (if (q.artist.isEmpty()) 0.15 else LyricsMatch.artistScore(q.artist, c.artist) * 0.3)
             val diff = LyricsMatch.durationDiff(c, durationMs) ?: 10_000L
             return name + (1.0 - diff / 15_000.0).coerceAtLeast(0.0) * 0.2 +
-                (if (c.synced != null || c.remoteId != 0L) 0.05 else 0.0)
+                (if (c.synced != null || c.pending) 0.05 else 0.0)
         }
-        return all.filter { it.synced != null || it.plain != null || it.remoteId != 0L }
+        return all.filter { it.synced != null || it.plain != null || it.pending }
             .distinctBy { listOf(it.source, LyricsMatch.normalize(it.title), LyricsMatch.normalize(it.artist), it.durationMs / 1000, it.synced != null) }
             .sortedByDescending { rank(it) }
             .take(25)
@@ -132,7 +160,8 @@ object LyricsFinder {
     /** Letra de uma opção escolhida em [search]. Bloqueante. */
     fun open(c: LyricsCandidate): FoundLyrics? {
         c.synced?.let { return FoundLyrics(it, c.source) }
-        if (c.remoteId != 0L) return NetEase.lyrics(c.remoteId)?.let { FoundLyrics(it, c.source) }
+        if (c.remoteId != 0L) return NetEase.lyrics(c)?.let { FoundLyrics(it, c.source) }
+        if (c.remoteKey.isNotEmpty()) return KuGou.lyrics(c)?.let { FoundLyrics(it, c.source) }
         return textOf(c)?.let { LyricsStore.plain(it) }?.takeIf { it.isNotEmpty() }?.let { FoundLyrics(it, c.source) }
     }
 }

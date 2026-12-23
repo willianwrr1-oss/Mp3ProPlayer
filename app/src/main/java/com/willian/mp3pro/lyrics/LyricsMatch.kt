@@ -15,8 +15,13 @@ class LyricsCandidate(
     val plain: String?,
     val instrumental: Boolean = false,
     /** NetEase: a letra é baixada depois, por este número. */
-    val remoteId: Long = 0L
-)
+    val remoteId: Long = 0L,
+    /** KuGou: o mesmo, por código. */
+    val remoteKey: String = ""
+) {
+    /** A letra ainda precisa ser baixada. */
+    val pending: Boolean get() = synced == null && plain == null && (remoteId != 0L || remoteKey.isNotEmpty())
+}
 
 /** Um jeito de procurar a música: título e artista já limpos. */
 data class LyricsQuery(val title: String, val artist: String)
@@ -51,7 +56,7 @@ object LyricsMatch {
     private val brackets = Regex("""[(\[{]([^()\[\]{}]*)[)\]}]""")
     private val featuring = Regex("""\s+\(?((feat|ft|featuring)\b\.?\s|part\.\s+\p{L}{3,}).*$""", RegexOption.IGNORE_CASE)
     private val artistSplit = Regex(
-        """\s+-\s+|\s*[,;&+]\s*|\s+/\s+|\s+(?:feat|ft|featuring|part|vs|x|e|y|and|with|com)\b\.?\s+""",
+        """\s+-\s+|\s*[,;&+、]\s*|\s+/\s+|\s+(?:feat|ft|featuring|part|vs|x|e|y|and|with|com)\b\.?\s+""",
         RegexOption.IGNORE_CASE
     )
     private val junkArtist = setOf("", "unknown", "unknown artist", "artista desconhecido", "desconhecido", "various artists", "youtube", "null")

@@ -36,6 +36,10 @@ class OneDriveClient private constructor(val shareUrl: String) {
 
     private val urlCache = ConcurrentHashMap<String, Pair<String, Long>>()
 
+    /** Arquivos .lrc (caminho em minúsculas) e quando cada pasta foi lida. */
+    private val lrcCache = ConcurrentHashMap<String, String>()
+    private val listedAt = ConcurrentHashMap<String, Long>()
+
     private var token: String? = null
     private var tokenAt = 0L
 
@@ -102,6 +106,20 @@ class OneDriveClient private constructor(val shareUrl: String) {
         return b.downloadUrl(path)
     }
 
+    /** Conteúdo do .lrc de mesmo nome da música em [path], ou null. Bloqueante. */
+    fun lyricsFile(path: String): ByteArray? {
+        val folder = path.substringBeforeLast('/', "")
+        // a pasta só é relida se os links guardados já podem ter expirado
+        if (System.currentTimeMillis() - (listedAt[folder] ?: 0L) > URL_TTL_MS) listBlocking(folder)
+        val key = path.substringBeforeLast('.').lowercase() + ".lrc"
+        val url = lrcCache[key] ?: return null
+        Http.client.newCall(Request.Builder().url(url).build()).execute().use { resp ->
+            if (!resp.isSuccessful) return null
+            val body = resp.body ?: return null
+            return if (body.contentLength() > 1024 * 1024) null else body.bytes()
+        }
+    }
+
     private fun listBlocking(path: String): List<RemoteEntry> {
         val diag = mutableListOf<String>()
 
@@ -161,14 +179,20 @@ class OneDriveClient private constructor(val shareUrl: String) {
     private fun parseInto(out: MutableList<RemoteEntry>, json: JSONObject, path: String) {
         val arr = json.optJSONArray("value") ?: throw IOException("resposta sem a lista de itens")
         val agora = System.currentTimeMillis()
+        listedAt[path] = agora
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
             val name = o.optString("name")
             if (name.isEmpty()) continue
             val isFolder = o.has("folder")
             val ext = name.substringAfterLast('.', "").lowercase()
-            if (!isFolder && ext !in AUDIO_EXT) continue
             val entryPath = if (path.isEmpty()) name else "$path/$name"
+            if (!isFolder && ext == "lrc") {
+                val dl = o.optString("@content.downloadUrl")
+                    .ifEmpty { o.optString("@microsoft.graph.downloadUrl") }
+                if (dl.isNotEmpty()) lrcCache[entryPath.lowercase()] = dl
+            }
+            if (!isFolder && ext !in AUDIO_EXT) continue
             if (!isFolder) {
                 val dl = o.optString("@content.downloadUrl")
                     .ifEmpty { o.optString("@microsoft.graph.downloadUrl") }

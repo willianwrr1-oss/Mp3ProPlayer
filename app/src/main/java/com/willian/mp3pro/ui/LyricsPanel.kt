@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.willian.mp3pro.data.AppPrefs
+import com.willian.mp3pro.lyrics.FileLyrics
 import com.willian.mp3pro.lyrics.LyricsCandidate
 import com.willian.mp3pro.lyrics.LyricsFinder
 import com.willian.mp3pro.lyrics.LyricsJobs
@@ -145,7 +146,8 @@ fun LyricsPanel(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "O app procura em serviços gratuitos (LRCLIB, NetEase e lyrics.ovh) e guarda no " +
+                        "O app procura no próprio arquivo e em serviços gratuitos (LRCLIB, Better Lyrics, " +
+                            "NetEase, KuGou e lyrics.ovh) e guarda no " +
                             "celular. Depois disso a letra abre mesmo sem internet.",
                         style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -331,6 +333,7 @@ private suspend fun LazyListState.centerOn(index: Int) {
 /** Busca manual: o usuário corrige o nome e escolhe a letra certa na lista. */
 @Composable
 private fun LyricsSearchDialog(ui: PlayerUi, onDismiss: () -> Unit) {
+    val context = LocalContext.current
     val first = remember { LyricsMatch.queries(ui.title, ui.artist).firstOrNull() ?: LyricsQuery(ui.title, ui.artist) }
     val scope = rememberCoroutineScope()
     var title by remember { mutableStateOf(first.title) }
@@ -374,7 +377,22 @@ private fun LyricsSearchDialog(ui: PlayerUi, onDismiss: () -> Unit) {
                     enabled = !busy && (title.isNotBlank() || artist.isNotBlank()),
                     onClick = {
                         task {
-                            results = withContext(Dispatchers.IO) { LyricsFinder.search(title, artist, ui.durationMs) }
+                            results = withContext(Dispatchers.IO) {
+                                val own = FileLyrics.read(context, ui.mediaId, ui.durationMs)?.let {
+                                    val plain = LyricsStore.isPlain(it.lines)
+                                    LyricsCandidate(
+                                        source = it.source, title = "Letra que veio com a música", artist = "", album = "",
+                                        durationMs = 0L, synced = if (plain) null else it.lines,
+                                        plain = if (plain) it.lines.joinToString("\n") { l -> l.text } else null
+                                    )
+                                }
+                                val online = try {
+                                    LyricsFinder.search(title, artist, ui.durationMs)
+                                } catch (e: java.io.IOException) {
+                                    if (own == null) throw e else emptyList()
+                                }
+                                listOfNotNull(own) + online
+                            }
                             if (results.isEmpty()) message = "Nada encontrado com esse nome."
                         }
                     },
@@ -413,7 +431,7 @@ private fun LyricsSearchDialog(ui: PlayerUi, onDismiss: () -> Unit) {
                                     listOf(
                                         c.artist,
                                         if (c.durationMs > 0) formatTime(c.durationMs) else "",
-                                        if (c.synced != null) "com tempos" else if (c.remoteId != 0L) "" else "só texto",
+                                        if (c.synced != null) "com tempos" else if (c.pending) "" else "só texto",
                                         c.source
                                     ).filter { it.isNotEmpty() }.joinToString(" · "),
                                     style = MaterialTheme.typography.bodySmall,

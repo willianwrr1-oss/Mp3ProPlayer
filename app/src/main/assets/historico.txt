@@ -1,3 +1,8 @@
+## 1.13.0 - 22/12/2026
+- Mais fontes de letras: a letra que vem no próprio arquivo (MP3, FLAC e M4A), o arquivo .lrc de mesmo nome na pasta do OneDrive ou do celular, Better Lyrics e KuGou.
+- A letra do arquivo tem prioridade. Todas as fontes passam pela conferência de duração, e as da internet também pela de título e artista.
+- "Procurar por nome" mostra as novas fontes e a letra que veio com a música.
+
 ## 1.12.0 - 22/12/2026
 - Busca de letras mais precisa: confere título, artista, duração e versão (ao vivo, acústico, remix, parte 1 ou 2) e recusa a letra de outra música.
 - Nova janela "Procurar por nome": corrija o título ou o artista e escolha a letra em uma lista. Também dá para trocar uma letra errada.
