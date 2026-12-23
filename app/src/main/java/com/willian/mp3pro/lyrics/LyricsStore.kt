@@ -7,8 +7,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.security.MessageDigest
 
-/** Uma linha da letra e o momento (em ms) em que ela começa. */
+/** Uma linha da letra e o momento (em ms) em que ela começa. Texto vazio = pausa instrumental. */
 data class LyricLine(val timeMs: Long, val text: String)
+
+/** Letra guardada no celular, com a origem e o ajuste de sincronia feito pelo usuário. */
+class SavedLyrics(val lines: List<LyricLine>, val source: String, val adjustMs: Long)
 
 /**
  * Letras salvas no celular, uma por música, no formato LRC ("[mm:ss.cc]texto").
@@ -43,20 +46,37 @@ object LyricsStore {
 
     fun has(mediaId: String): Boolean = mediaId.isNotEmpty() && fileFor(mediaId).exists()
 
-    fun load(mediaId: String): List<LyricLine>? {
+    fun load(mediaId: String): SavedLyrics? {
         if (mediaId.isEmpty()) return null
         val f = fileFor(mediaId)
         if (!f.exists()) return null
         return try {
-            parse(f.readText()).takeIf { it.isNotEmpty() }
+            decode(f.readText()).takeIf { it.lines.isNotEmpty() }
         } catch (e: Exception) {
             null
         }
     }
 
-    fun save(mediaId: String, lines: List<LyricLine>) {
-        if (lines.isEmpty()) return
-        fileFor(mediaId).writeText(format(lines))
+    fun save(mediaId: String, lines: List<LyricLine>, source: String = "") {
+        if (mediaId.isEmpty() || lines.isEmpty()) return
+        write(mediaId, SavedLyrics(lines, source, 0L))
+    }
+
+    /** Adianta ou atrasa a letra desta música ([adjustMs] positivo = aparece mais tarde). */
+    fun setAdjust(mediaId: String, adjustMs: Long) {
+        val saved = load(mediaId) ?: return
+        write(mediaId, SavedLyrics(saved.lines, saved.source, adjustMs.coerceIn(-30_000L, 30_000L)))
+    }
+
+    /** Grava num arquivo temporário e troca, para nunca deixar uma letra pela metade. */
+    private fun write(mediaId: String, saved: SavedLyrics) {
+        val target = fileFor(mediaId)
+        val temp = File(target.path + ".tmp")
+        temp.writeText(encode(saved))
+        if (!temp.renameTo(target)) {
+            target.writeText(encode(saved))
+            temp.delete()
+        }
         _version.value = _version.value + 1
     }
 
@@ -65,9 +85,36 @@ object LyricsStore {
         _version.value = _version.value + 1
     }
 
-    private val lrcLine = Regex("""^\[(\d+):(\d+)(?:[.:](\d+))?](.*)$""")
+    private val timeTag = Regex("""\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?]""")
+    private val offsetTag = Regex("""^\[offset:\s*([+-]?\d+)\s*]""", RegexOption.IGNORE_CASE)
+    private val wordTag = Regex("""<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>""")
+
+    /** Pausa menor que isto não apaga o destaque da linha anterior. */
+    private const val MIN_PAUSE_MS = 4_000L
 
     private const val PLAIN_MARK = "#plain"
+    private const val SOURCE_MARK = "#fonte:"
+    private const val ADJUST_MARK = "#ajuste:"
+
+    /** Formato do arquivo: cabeçalho opcional (#fonte, #ajuste) e depois a letra. */
+    fun encode(saved: SavedLyrics): String = buildString {
+        if (saved.source.isNotEmpty()) append(SOURCE_MARK).append(saved.source.replace('\n', ' ')).append('\n')
+        if (saved.adjustMs != 0L) append(ADJUST_MARK).append(saved.adjustMs).append('\n')
+        append(format(saved.lines))
+    }
+
+    fun decode(text: String): SavedLyrics {
+        var rest = text
+        var source = ""
+        var adjust = 0L
+        while (rest.startsWith(SOURCE_MARK) || rest.startsWith(ADJUST_MARK)) {
+            val head = rest.substringBefore('\n')
+            if (head.startsWith(SOURCE_MARK)) source = head.removePrefix(SOURCE_MARK).trim()
+            else adjust = head.removePrefix(ADJUST_MARK).trim().toLongOrNull() ?: 0L
+            rest = rest.substringAfter('\n', "")
+        }
+        return SavedLyrics(parse(rest), source, adjust)
+    }
 
     /** Letra sem tempos: cada linha tem timeMs = -1. */
     fun plain(text: String): List<LyricLine> =
@@ -80,21 +127,53 @@ object LyricsStore {
         if (text.startsWith(PLAIN_MARK)) plain(text.substringAfter('\n', ""))
         else parseSynced(text)
 
-    private fun parseSynced(text: String): List<LyricLine> =
-        text.lineSequence().mapNotNull { raw ->
-            val m = lrcLine.matchEntire(raw.trim()) ?: return@mapNotNull null
-            val min = m.groupValues[1].toLong()
-            val sec = m.groupValues[2].toLong()
-            val frac = m.groupValues[3]
-            val ms = when (frac.length) {
-                0 -> 0L
-                1 -> frac.toLong() * 100
-                2 -> frac.toLong() * 10
-                else -> frac.take(3).toLong()
+    /**
+     * Lê LRC: vários tempos na mesma linha (refrão repetido), a etiqueta [offset] do
+     * próprio arquivo, tempos por palavra (descartados) e linhas vazias (pausas).
+     */
+    private fun parseSynced(text: String): List<LyricLine> {
+        var offset = 0L
+        val found = ArrayList<LyricLine>()
+        for (raw in text.removePrefix("\uFEFF").lineSequence()) {
+            val line = raw.trim()
+            offsetTag.find(line)?.let { offset = it.groupValues[1].toLongOrNull() ?: 0L }
+            val times = ArrayList<Long>()
+            var at = 0
+            while (true) {
+                val m = timeTag.matchAt(line, at) ?: break
+                times += timeOf(m)
+                at = m.range.last + 1
+                while (at < line.length && line[at] == ' ') at++
             }
-            val line = m.groupValues[4].trim()
-            if (line.isEmpty()) null else LyricLine((min * 60 + sec) * 1000 + ms, line)
-        }.sortedBy { it.timeMs }.toList()
+            if (times.isEmpty()) continue
+            val words = wordTag.replace(line.substring(at), "").replace(Regex("""\s+"""), " ").trim()
+            times.forEach { found += LyricLine(it, words) }
+        }
+        // no LRC, offset positivo adianta a letra
+        val sorted = found.map { it.copy(timeMs = (it.timeMs - offset).coerceAtLeast(0)) }.sortedBy { it.timeMs }
+        return tidyPauses(sorted)
+    }
+
+    private fun timeOf(m: MatchResult): Long {
+        val frac = m.groupValues[3]
+        val ms = if (frac.isEmpty()) 0L else frac.padEnd(3, '0').toLong()
+        return (m.groupValues[1].toLong() * 60 + m.groupValues[2].toLong()) * 1000 + ms
+    }
+
+    /** Mantém só as pausas longas entre duas linhas cantadas. */
+    private fun tidyPauses(lines: List<LyricLine>): List<LyricLine> {
+        val out = ArrayList<LyricLine>()
+        lines.forEachIndexed { i, line ->
+            if (line.text.isNotEmpty()) out += line
+            else {
+                val next = lines.drop(i + 1).firstOrNull { it.text.isNotEmpty() }
+                if (next != null && out.isNotEmpty() && out.last().text.isNotEmpty() &&
+                    next.timeMs - line.timeMs >= MIN_PAUSE_MS
+                ) out += line
+            }
+        }
+        return out
+    }
 
     fun format(lines: List<LyricLine>): String =
         if (isPlain(lines)) PLAIN_MARK + "\n" + lines.joinToString("\n") { it.text.replace('\n', ' ') }
@@ -103,7 +182,7 @@ object LyricsStore {
             val min = total / 60000
             val sec = (total / 1000) % 60
             val cs = (total % 1000) / 10
-            "[%02d:%02d.%02d]%s".format(min, sec, cs, it.text.replace('\n', ' '))
+            "[%02d:%02d.%02d]%s".format(java.util.Locale.ROOT, min, sec, cs, it.text.replace('\n', ' '))
         }
 
     private fun sha1(s: String): String =

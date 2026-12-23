@@ -54,13 +54,21 @@ object LyricsJobs {
 
     fun cancel() {
         job?.cancel()
+        _state.value = LyricsJobState()
     }
 
     fun start(context: Context, mediaId: String, title: String = "", artist: String = "", durationMs: Long = 0L) {
-        if (mediaId.isEmpty() || _state.value.running) return
+        if (mediaId.isEmpty()) return
+        val current = _state.value
+        if (current.running && current.mediaId == mediaId) return
+        // Pedido para outra música: abandona o anterior em vez de ignorar o novo.
+        val previous = job
+        previous?.cancel()
         val app = context.applicationContext
         _state.value = LyricsJobState(mediaId, LyricsStage.FETCH, 0, "Preparando…")
         job = scope.launch {
+            previous?.join()
+            _state.value = LyricsJobState(mediaId, LyricsStage.FETCH, 0, "Preparando…")
             val power = app.getSystemService(Context.POWER_SERVICE) as PowerManager
             val lock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mp3pro:lyrics")
             lock.acquire(40 * 60 * 1000L)
@@ -88,16 +96,16 @@ object LyricsJobs {
     ) {
         // 0) letra pronta no LRCLIB: rápido e quase sempre mais correta
         _state.value = LyricsJobState(mediaId, LyricsStage.FETCH, 0, "Buscando a letra…")
-        val ready = LyricsFinder.find(title, artist, durationMs)
+        val ready = LyricsFinder.find(title, artist, durationMs, active)
         active()
         if (ready != null) {
-            LyricsStore.save(mediaId, ready)
+            LyricsStore.save(mediaId, ready.lines, ready.source)
             return
         }
         if (!WhisperEngine.AVAILABLE) {
             throw IOException(
-                "Não achei a letra desta música nas fontes consultadas. Confira se o nome do arquivo " +
-                    "está como “Título - Artista”."
+                "Não achei uma letra que seja com certeza desta música. Toque em “Procurar por nome” " +
+                    "para corrigir o título e escolher na lista."
             )
         }
 
@@ -160,7 +168,7 @@ object LyricsJobs {
         }
 
         if (lines.isEmpty()) throw IOException("Não foi encontrada voz nesta música (pode ser instrumental).")
-        LyricsStore.save(mediaId, lines)
+        LyricsStore.save(mediaId, lines, "IA")
     }
 
     // ---- origem do áudio --------------------------------------------------------------

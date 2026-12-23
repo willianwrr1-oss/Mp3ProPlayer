@@ -48,6 +48,8 @@ import com.willian.mp3pro.ui.PlayerScreen
 import com.willian.mp3pro.ui.SettingsDialog
 import com.willian.mp3pro.ui.UpdateScreen
 import com.willian.mp3pro.update.Updater
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 class MainActivity : ComponentActivity() {
 
@@ -94,7 +96,11 @@ private fun AppRoot(vm: MainViewModel) {
     val context = LocalContext.current
     val playing by vm.player.ui.collectAsStateWithLifecycle()
     val tried = remember { mutableSetOf<String>() } // não insiste em músicas sem letra
-    LaunchedEffect(playing.mediaId, playing.title, playing.durationMs > 0) {
+    // Se a música trocar durante uma busca, a nova entra assim que a anterior terminar.
+    val searching by remember {
+        LyricsJobs.state.map { it.running }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = false)
+    LaunchedEffect(playing.mediaId, playing.title, playing.durationMs > 0, searching) {
         val id = playing.mediaId
         if (id.isNotEmpty() && playing.durationMs > 0 && id !in tried &&
             AppPrefs.autoLyrics(context) && !LyricsStore.has(id) &&

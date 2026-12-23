@@ -84,6 +84,8 @@ No player, o ícone de letra (ao lado do de tema) troca a imagem do tocador pelo
 2. Nas próximas vezes a letra abre na hora, mesmo sem internet. A letra inteira fica na tela, com a linha atual em destaque; "Seguir a música" faz a lista acompanhar sozinha, e tocar numa linha pula para esse ponto.
 3. Funciona melhor com arquivos nomeados "Título - Artista".
 4. "Opções": desligue "Buscar a letra automaticamente" se preferir buscar só quando tocar no botão.
+5. "Procurar por nome" (ou "Trocar letra", se já houver uma): corrija o título ou o artista e escolha a letra em uma lista, com duração e fonte.
+6. "−" adianta e "+" atrasa a letra em 0,25 s; o ajuste fica salvo na música. Se você rolar a letra com o dedo, o acompanhamento volta sozinho depois de 4 segundos.
 
 A transcrição por IA (Whisper) está preparada no código (`lyrics/`), mas desligada: a biblioteca sherpa-onnx não existe no Maven Central e precisa ser incluída de outro modo (`WhisperEngine.AVAILABLE`).
 

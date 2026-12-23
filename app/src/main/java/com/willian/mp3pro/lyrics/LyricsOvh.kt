@@ -8,6 +8,8 @@ import java.io.IOException
 
 /** Letra só em texto (sem tempos) do lyrics.ovh: último recurso. Precisa de artista e título. */
 object LyricsOvh {
+    const val NAME = "lyrics.ovh"
+
     fun fetch(title: String, artist: String): String? {
         if (title.isBlank() || artist.isBlank()) return null
         val url = "https://api.lyrics.ovh/v1".toHttpUrl().newBuilder()

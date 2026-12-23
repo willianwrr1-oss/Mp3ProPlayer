@@ -179,6 +179,7 @@ fun PlayerScreen(controller: PlayerController, onClose: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         LyricsPanel(
             ui = ui,
+            positionNow = { controller.positionNow() },
             onSeek = { controller.seekTo(it) },
             modifier = Modifier.fillMaxWidth(0.92f)
         )

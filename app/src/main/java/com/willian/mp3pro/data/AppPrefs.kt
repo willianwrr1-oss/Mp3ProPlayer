@@ -64,6 +64,16 @@ object AppPrefs {
     fun autoLyrics(context: Context): Boolean =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY_AUTO_LYRICS, true)
 
+    private const val KEY_FOLLOW = "lyrics_follow"
+
+    /** A letra rola sozinha acompanhando a música (ligado por padrão). */
+    fun followLyrics(context: Context): Boolean =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY_FOLLOW, true)
+
+    fun setFollowLyrics(context: Context, value: Boolean) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(KEY_FOLLOW, value).apply()
+    }
+
     fun setAutoLyrics(context: Context, value: Boolean) {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(KEY_AUTO_LYRICS, value).apply()
     }
