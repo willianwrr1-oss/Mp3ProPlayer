@@ -80,6 +80,13 @@ No player, o ícone de letra (ao lado do de tema) troca a imagem do tocador pelo
 
 A transcrição por IA (Whisper) está preparada no código (`lyrics/`), mas desligada: a biblioteca sherpa-onnx não existe no Maven Central e precisa ser incluída de outro modo (`WhisperEngine.AVAILABLE`).
 
+## Visual "Aparelho de som Aurora"
+
+No player, toque no botão da paleta e escolha "Aparelho de som Aurora". A tela é desenhada por `app/src/main/assets/som/index.html` (imagem de fundo em `rack.jpg`) e conversa com o app pela classe `ui/skins/SomSkin.kt`. A página não toca áudio nem acessa a internet.
+
+- Toque numa caixa de som para aproximar o aparelho; toque na borda para voltar.
+- Os três botões ao lado do espectro trocam entre osciloscópio, barras de LED e curva.
+
 ## Android Auto
 
 1. Instale o app e abra uma vez. Na aba "Celular", conceda a permissão "Música e áudio" se quiser ver as músicas do aparelho no carro.

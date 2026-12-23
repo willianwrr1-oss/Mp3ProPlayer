@@ -131,6 +131,26 @@ class PlayerController(private val context: Context) {
         if (c.isPlaying) c.pause() else c.play()
     }
 
+    fun play() { controller?.play() }
+
+    fun pause() { controller?.pause() }
+
+    /** Para e volta ao começo da faixa, mantendo a fila. */
+    fun stop() {
+        controller?.pause()
+        controller?.seekTo(0)
+    }
+
+    /** Leituras usadas pelo visual "Aparelho de som" (chamar na thread principal). */
+    fun positionNow(): Long = controller?.currentPosition?.coerceAtLeast(0) ?: 0L
+    fun queueIndex(): Int = controller?.currentMediaItemIndex ?: 0
+    fun queueSize(): Int = controller?.mediaItemCount ?: 0
+    fun repeatKind(): Int = when (controller?.repeatMode) {
+        Player.REPEAT_MODE_ONE -> 1
+        Player.REPEAT_MODE_ALL -> 2
+        else -> 0
+    }
+
     fun next() { controller?.seekToNextMediaItem() }
 
     fun previous() {

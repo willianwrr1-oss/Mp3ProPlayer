@@ -27,6 +27,7 @@ enum class PlayerSkin(val id: String, val label: String) {
     VINIL("vinil", "Toca-discos de vinil"),
     CASSETE("cassete", "Toca-fitas cassete"),
     ROLO("rolo", "Gravador de rolo"),
+    SOM("som", "Aparelho de som Aurora"),
     CLASSICO("classico", "Clássico");
 
     companion object {
@@ -49,6 +50,8 @@ fun SkinStage(
         PlayerSkin.CASSETE -> CassetteSkin(ui, onPrevious, onToggle, onNext, modifier)
         PlayerSkin.ROLO -> ReelDeckSkin(ui, onPrevious, onToggle, onNext, modifier)
         PlayerSkin.CLASSICO -> ClassicSkin(modifier)
+        // ocupa a tela toda e é montado direto pela PlayerScreen (ver SomSkin)
+        PlayerSkin.SOM -> ClassicSkin(modifier)
     }
 }
 

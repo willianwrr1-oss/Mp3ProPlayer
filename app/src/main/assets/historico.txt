@@ -1,3 +1,9 @@
+## 1.7.0 - 22/12/2026
+- Novo visual do player: "Aparelho de som Aurora", em tela cheia, com toca-discos, deck, equalizador, osciloscópio, medidores VU e caixas. Escolha no botão da paleta.
+- O braço do toca-discos acompanha a música, do começo ao fim da faixa; os alto-falantes vibram com o som.
+- Os botões do aparelho controlam o player, o volume, o equalizador e os presets. Toque numa caixa para aproximar o aparelho.
+- Espectro de 31 faixas, em osciloscópio, barras de LED ou curva.
+
 ## 1.6.0 - 21/12/2026
 - Novo item "Update" no menu ⋮ da aba OneDrive: procura a versão nova nas Releases do GitHub e atualiza o app por cima, sem apagar suas músicas baixadas.
 - Selo verde pulsante no menu quando existe versão nova (some ao ignorar a versão).

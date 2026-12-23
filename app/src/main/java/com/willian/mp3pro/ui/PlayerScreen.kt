@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.willian.mp3pro.data.AppPrefs
 import com.willian.mp3pro.ui.skins.PlayerSkin
 import com.willian.mp3pro.ui.skins.SkinStage
+import com.willian.mp3pro.ui.skins.SomSkin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -87,12 +88,15 @@ fun PlayerScreen(controller: PlayerController, onClose: () -> Unit) {
     val duration = ui.durationMs.coerceAtLeast(1L).toFloat()
     val position = if (dragging) dragValue else ui.positionMs.toFloat().coerceIn(0f, duration)
 
+    // O aparelho de som usa a tela inteira e tem os próprios controles.
+    val fullSkin = skin == PlayerSkin.SOM && !showLyrics
+
     Column(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp),
+            .then(if (fullSkin) Modifier else Modifier.verticalScroll(rememberScrollState()))
+            .padding(horizontal = if (fullSkin) 4.dp else 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(
@@ -162,6 +166,12 @@ fun PlayerScreen(controller: PlayerController, onClose: () -> Unit) {
             }
         }
 
+        if (fullSkin) {
+            ui.error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+            }
+            SomSkin(controller, ui, Modifier.weight(1f).fillMaxWidth())
+        } else {
         Spacer(Modifier.height(16.dp))
         if (showLyrics) {
             LyricsPanel(
@@ -263,6 +273,7 @@ fun PlayerScreen(controller: PlayerController, onClose: () -> Unit) {
         Spacer(Modifier.height(20.dp))
         VolumeBar()
         Spacer(Modifier.height(24.dp))
+        }
     }
 }
 
