@@ -5,12 +5,33 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+# Necessário para publicar a Release com o APK.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
+
+      - name: Ler a versão e calcular o código
+        run: |
+          NAME=$(grep -m1 -E '^##[[:space:]]+[0-9]' app/src/main/assets/historico.txt | sed -E 's/^##[[:space:]]+([0-9]+(\.[0-9]+)*).*/\1/')
+          if [ -z "$NAME" ]; then
+            echo "Não achei a versão no primeiro título '## x.y.z' de app/src/main/assets/historico.txt"
+            exit 1
+          fi
+          # Minutos desde 1970: sempre cresce, mesmo se o repositório for recriado.
+          CODE=$(( $(date -u +%s) / 60 ))
+          echo "VERSION_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v${NAME}-${CODE}" >> "$GITHUB_ENV"
+          # Texto da Release: só as novidades da versão mais recente.
+          awk '/^##[[:space:]]/ { n++; if (n == 2) exit; next } n == 1 { print }' app/src/main/assets/historico.txt > release-notes.md
+          printf '\nversionCode: %s\n' "$CODE" >> release-notes.md
+          echo "Versão $NAME, versionCode $CODE"
 
       - name: Instalar o Java 17
         uses: actions/setup-java@v4
@@ -22,13 +43,61 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+          cache-disabled: true
+
+      - name: Guardar as dependências em cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: Compilar o APK
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: |
+          # O Maven Central às vezes responde 429; tenta de novo com espera crescente.
+          for i in 1 2 3 4; do
+            if gradle assembleRelease --no-daemon --stacktrace; then
+              exit 0
+            fi
+            echo "Tentativa $i falhou; esperando para tentar de novo."
+            sleep $((i * 20))
+          done
+          exit 1
 
-      - name: Publicar o APK
+      - name: Separar o APK com nome fixo
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/*.apk dist/Mp3ProPlayer.apk
+
+      - name: Mostrar a assinatura do APK
+        continue-on-error: true
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          OUT=$("$APKSIGNER" verify --print-certs dist/Mp3ProPlayer.apk)
+          echo "$OUT"
+          {
+            echo "### Assinatura do APK"
+            echo '```'
+            echo "$OUT" | grep -i "SHA-256"
+            echo '```'
+            echo "Versão: $VERSION_NAME, versionCode: $VERSION_CODE"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar o APK como artefato
         uses: actions/upload-artifact@v4
         with:
           name: Mp3ProPlayer-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: dist/Mp3ProPlayer.apk
           if-no-files-found: error
+
+      - name: Publicar a Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: MP3 Pro Player ${{ env.VERSION_NAME }}
+          body_path: release-notes.md
+          files: dist/Mp3ProPlayer.apk
+          make_latest: true
