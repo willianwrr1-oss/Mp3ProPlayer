@@ -56,6 +56,7 @@ import com.willian.mp3pro.ui.skins.SkinStage
 import com.willian.mp3pro.ui.skins.SomSkin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -88,8 +89,9 @@ fun PlayerScreen(controller: PlayerController, onClose: () -> Unit) {
     val duration = ui.durationMs.coerceAtLeast(1L).toFloat()
     val position = if (dragging) dragValue else ui.positionMs.toFloat().coerceIn(0f, duration)
 
-    // O aparelho de som usa a tela inteira e tem os próprios controles.
-    val fullSkin = skin == PlayerSkin.SOM && !showLyrics
+    // Estes visuais usam a tela inteira e têm os próprios controles.
+    val pagina = skin.pagina
+    val fullSkin = pagina != null && !showLyrics
 
     Column(
         Modifier
@@ -166,11 +168,14 @@ fun PlayerScreen(controller: PlayerController, onClose: () -> Unit) {
             }
         }
 
-        if (fullSkin) {
+        if (fullSkin && pagina != null) {
             ui.error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
             }
-            SomSkin(controller, ui, Modifier.weight(1f).fillMaxWidth())
+            // key: ao trocar de visual, a página antiga é descartada e a nova é carregada
+            key(pagina) {
+                SomSkin(controller, ui, pagina, Modifier.weight(1f).fillMaxWidth())
+            }
         } else {
         Spacer(Modifier.height(16.dp))
         if (showLyrics) {

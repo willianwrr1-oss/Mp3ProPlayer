@@ -1,3 +1,8 @@
+## 1.8.0 - 22/12/2026
+- Novo visual do player: "Toca-discos em nogueira", em tela cheia. O disco gira e o braço acompanha a música, do começo ao fim da faixa.
+- Espectro âmbar espelhado de 31 faixas.
+- Botões de tocar, pausar, faixa anterior e próxima, voltar e avançar 10 s, aleatório e repetir; volume no botão giratório e progresso arrastável.
+
 ## 1.7.0 - 22/12/2026
 - Novo visual do player: "Aparelho de som Aurora", em tela cheia, com toca-discos, deck, equalizador, osciloscópio, medidores VU e caixas. Escolha no botão da paleta.
 - O braço do toca-discos acompanha a música, do começo ao fim da faixa; os alto-falantes vibram com o som.

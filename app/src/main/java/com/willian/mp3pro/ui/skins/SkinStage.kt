@@ -23,11 +23,13 @@ import androidx.compose.ui.unit.dp
 import com.willian.mp3pro.player.PlayerUi
 
 /** Visuais do player. A escolha do usuário fica salva no aparelho. */
-enum class PlayerSkin(val id: String, val label: String) {
+// pagina: pasta em assets dos visuais de tela cheia (null = visual comum)
+enum class PlayerSkin(val id: String, val label: String, val pagina: String? = null) {
     VINIL("vinil", "Toca-discos de vinil"),
     CASSETE("cassete", "Toca-fitas cassete"),
     ROLO("rolo", "Gravador de rolo"),
-    SOM("som", "Aparelho de som Aurora"),
+    SOM("som", "Aparelho de som Aurora", "som"),
+    NOGUEIRA("nogueira", "Toca-discos em nogueira", "nogueira"),
     CLASSICO("classico", "Clássico");
 
     companion object {
@@ -51,7 +53,7 @@ fun SkinStage(
         PlayerSkin.ROLO -> ReelDeckSkin(ui, onPrevious, onToggle, onNext, modifier)
         PlayerSkin.CLASSICO -> ClassicSkin(modifier)
         // ocupa a tela toda e é montado direto pela PlayerScreen (ver SomSkin)
-        PlayerSkin.SOM -> ClassicSkin(modifier)
+        PlayerSkin.SOM, PlayerSkin.NOGUEIRA -> ClassicSkin(modifier)
     }
 }
 

@@ -87,6 +87,10 @@ No player, toque no botão da paleta e escolha "Aparelho de som Aurora". A tela 
 - Toque numa caixa de som para aproximar o aparelho; toque na borda para voltar.
 - Os três botões ao lado do espectro trocam entre osciloscópio, barras de LED e curva.
 
+## Visual "Toca-discos em nogueira"
+
+No botão da paleta, escolha "Toca-discos em nogueira". Os arquivos ficam em `app/src/main/assets/nogueira/`. Toque no disco para tocar ou pausar.
+
 ## Android Auto
 
 1. Instale o app e abra uma vez. Na aba "Celular", conceda a permissão "Música e áudio" se quiser ver as músicas do aparelho no carro.

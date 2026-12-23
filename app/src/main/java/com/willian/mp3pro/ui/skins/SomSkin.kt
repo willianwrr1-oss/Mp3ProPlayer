@@ -33,12 +33,12 @@ import org.json.JSONObject
 import kotlin.math.roundToInt
 
 /**
- * Visual "Aparelho de som": a tela é a página assets/som/index.html, que só desenha e
+ * Visuais de tela cheia: cada um é uma página em assets/<pagina>/index.html, que só desenha e
  * recebe os toques. A música continua sendo tocada pelo player do app.
  */
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
-fun SomSkin(controller: PlayerController, ui: PlayerUi, modifier: Modifier = Modifier) {
+fun SomSkin(controller: PlayerController, ui: PlayerUi, pagina: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val currentUi by rememberUpdatedState(ui)
@@ -61,7 +61,7 @@ fun SomSkin(controller: PlayerController, ui: PlayerUi, modifier: Modifier = Mod
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
             }
             addJavascriptInterface(bridge, "AndroidSom")
-            loadUrl("file:///android_asset/som/index.html")
+            loadUrl("file:///android_asset/$pagina/index.html")
         }
     }
 
