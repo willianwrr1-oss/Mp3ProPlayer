@@ -147,8 +147,13 @@ private class SomBridge(context: Context, private val controller: PlayerControll
             "clar" -> FxStore.update { it.copy(clarity = v) }
             "surr" -> FxStore.update { it.copy(surround = v) }
             "loud" -> FxStore.update { it.copy(loudness = if (it.loudness > 0f) 0f else 0.6f) }
-            "effects" -> FxStore.toggleEnabled()
-            "nextPreset" -> FxStore.cyclePreset(1)
+            // feito só com update/applyPreset, que existem em qualquer versão do FxStore
+            "effects" -> FxStore.update { it.copy(enabled = !it.enabled) }
+            "nextPreset" -> {
+                val lista = FxPresets.all
+                val atual = lista.indexOfFirst { it.name == FxStore.state.value.presetName }
+                FxStore.applyPreset(lista[(atual + 1) % lista.size])
+            }
             "preset" -> {
                 val nome = listOf("Plano", "Pop", "Rock", "Vocal").getOrNull(a.toInt())
                 FxPresets.all.firstOrNull { it.name == nome }?.let { FxStore.applyPreset(it) }
