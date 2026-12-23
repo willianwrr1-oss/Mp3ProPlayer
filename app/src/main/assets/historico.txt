@@ -1,3 +1,7 @@
+## 1.10.0 - 22/12/2026
+- Três novos visuais em tela cheia: "Amplificador com VU", "Valvulado" e "CD player".
+- No amplificador e no valvulado o volume é no botão giratório; no amplificador também há graves, clareza, espacial e troca de preset.
+
 ## 1.9.0 - 22/12/2026
 - Novos visuais em tela cheia: "Deck cassete", com etiqueta escrita com o nome da música e visor verde, e "Rolo em alumínio", com medidores de ponteiro.
 - Saíram os visuais antigos (toca-discos de vinil, toca-fitas, gravador de rolo e clássico).

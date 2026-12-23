@@ -14,6 +14,9 @@ Player de MP3 para Android 13 ou superior que toca a pasta do OneDrive compartil
   - **Toca-discos em nogueira**: o disco gira e o braço avança da borda até o rótulo conforme a música.
   - **Deck cassete**: etiqueta com o nome da música, bobinas em movimento e visor verde de 31 faixas.
   - **Rolo em alumínio**: carretéis, ponteiros VU e banco de dez medidores.
+  - **Amplificador com VU**: ponteiros esquerdo e direito, botões giratórios e banco de dez medidores.
+  - **Valvulado**: as válvulas brilham com os graves; osciloscópio.
+  - **CD player**: disco girando com o nome da música e visor verde.
   - **Aparelho de som Aurora**: toca-discos, deck, equalizador, osciloscópio e caixas.
 - Baixa músicas (uma a uma ou a pasta inteira) para ouvir sem internet; a aba "Baixadas" funciona sem conexão.
 - Aba "Baixadas": toque no ícone de seleção (ou segure o dedo sobre uma música) para marcar várias, use "selecionar todas" e exclua de uma vez, com confirmação.

@@ -8,6 +8,9 @@ enum class PlayerSkin(val id: String, val label: String, val pagina: String) {
     NOGUEIRA("nogueira", "Toca-discos em nogueira", "nogueira"),
     DECK("deck_fita", "Deck cassete", "fita"),
     ROLO_ALUMINIO("rolo_aluminio", "Rolo em alumínio", "rolo"),
+    AMPLIFICADOR("amp", "Amplificador com VU", "amp"),
+    VALVULADO("valvulado", "Valvulado", "valvulado"),
+    CD("cd", "CD player", "cd"),
     SOM("som", "Aparelho de som Aurora", "som");
 
     companion object {

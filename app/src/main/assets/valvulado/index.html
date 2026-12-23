@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Valvulado</title>
+<style>html,body{margin:0;height:100%;background:#0a0e14;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;user-select:none;-webkit-user-select:none}</style></head><body>
+<canvas id="c" aria-label="Valvulado"></canvas>
+<script src="../comum/base.js"></script>
+<script src="../comum/espectros.js"></script>
+<script>
+const teclas=[btn(330,918,92,40,()=>send('prev')),btn(454,918,92,40,toggle),btn(578,918,92,40,()=>send('next'))];
+botao(804,826,74,'vol');
+tocarNaTela=(x,y)=>x>70&&x<930&&y>100&&y<700;
+let grave=0;
+function brilho(){
+  const k=(bands[0]+bands[1]+bands[2]+bands[3])/4;grave+=(k*k-grave)*.45;
+  const e=S.state==='play'?clamp(grave*1.5,0,1):0,tempo=performance.now()/1000;
+  g.save();g.globalCompositeOperation='lighter';
+  [[178,104,250],[366,126,292],[634,126,292],[822,104,250]].forEach(([x,w,h],i)=>{
+    const f=S.state==='play'?e+.04*Math.sin(tempo*9+i*2):0,cy=470+h*.1,r=w*.85;
+    const gr=g.createRadialGradient(x,cy,4,x,cy,r);gr.addColorStop(0,'rgba(255,140,40,'+clamp(f*.75,0,.75)+')');gr.addColorStop(1,'rgba(255,100,20,0)');
+    disc(x,cy,r,gr);
+    for(const dx of[-.11,.11]){g.shadowColor='#ff9a30';g.shadowBlur=22;line([x+w*dx,470-h*.16],[x+w*dx,470+h*.3],5,'rgba(255,190,100,'+clamp(f,0,1)+')');g.shadowBlur=0}
+  });
+  g.restore();
+}
+function ponteiro(v){
+  const x=116,y=752,w=230,h=150,px=x+w/2,py=y+h*1.12,R=Math.min(h*.86,(w*.5-w*.08)/.743-h*.09),a=(-48+96*v)*Math.PI/180;
+  g.save();rr(x,y,w,h*.9,6);g.clip();line([px+Math.sin(a)*h*.22,py-Math.cos(a)*h*.22],[px+Math.sin(a)*(R+6),py-Math.cos(a)*(R+6)],2.6,'#19120e');g.restore();
+}
+iniciar({fundo:'fundo.jpg'},(img,t,dur,p)=>{
+  brilho();ponteiro((vuL+vuR)/2);
+  marquee(S.title||'Nada tocando',394,792,266,28,'#ffb05a');
+  g.font='18px sans-serif';text(cabe(S.artist,262,'18px sans-serif'),527,832,18,'#e6a05a','center','sans-serif',false);
+  text(fmt(t/1000)+'   -'+fmt(Math.max(0,dur-t)/1000),527,874,24,'#ff9e38');
+  marca(804,826,58,S.vol,'#ff9628',6);
+  icones(teclas);osciloscopio();
+});
+</script></body></html>

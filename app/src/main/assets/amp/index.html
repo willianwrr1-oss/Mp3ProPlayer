@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Amplificador com VU</title>
+<style>html,body{margin:0;height:100%;background:#0a0e14;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;user-select:none;-webkit-user-select:none}</style></head><body>
+<canvas id="c" aria-label="Amplificador com VU"></canvas>
+<script src="../comum/base.js"></script>
+<script src="../comum/espectros.js"></script>
+<script>
+const teclas=[btn(344,790,92,68,()=>send('prev')),btn(454,790,92,68,toggle),btn(564,790,92,68,()=>send('next'))];
+botao(208,720,100,'vol');botao(388,664,44,'bass');botao(500,664,44,'clar');botao(612,664,44,'surr');
+btn(712,640,160,160,()=>send('nextPreset'));
+tocarNaTela=(x,y)=>x>62&&x<938&&y>62&&y<562;
+function ponteiro(x,v){
+  const y=150,w=372,h=286,px=x+w/2,py=y+h*1.12,R=Math.min(h*.86,(w*.5-w*.08)/.743-h*.09),a=(-48+96*v)*Math.PI/180;
+  g.save();rr(x,y,w,h*.9,8);g.clip();
+  const ini=[px+Math.sin(a)*h*.22,py-Math.cos(a)*h*.22],fim=[px+Math.sin(a)*(R+6),py-Math.cos(a)*(R+6)];
+  line([ini[0]+7,ini[1]+9],[fim[0]+7,fim[1]+9],3.4,'rgba(90,60,20,.3)');line(ini,fim,3.6,'#19120e');g.restore();
+}
+iniciar({fundo:'fundo.jpg'},(img,t,dur,p)=>{
+  ponteiro(100,vuL);ponteiro(528,vuR);
+  marquee(S.title?(S.artist?S.title+'  ·  '+S.artist:S.title):'Nada tocando',110,504,780,28,'#78d7f5');
+  text(fmt(t/1000)+' / '+fmt(dur/1000),500,919,22,'#78d7f5');
+  text(S.on?S.preset:'EQ DESL.',792,892,22,'#2d2f34','center','sans-serif',false);
+  marca(208,720,82,S.vol,'#1e1e22',8);marca(792,720,82,.35,'#1e1e22',8);
+  marca(388,664,31,S.bass,'#1e1e22',5);marca(500,664,31,S.clar,'#1e1e22',5);marca(612,664,31,S.surr,'#1e1e22',5);
+  icones(teclas);medidores();
+});
+</script></body></html>

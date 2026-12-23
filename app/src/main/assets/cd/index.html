@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CD player</title>
+<style>html,body{margin:0;height:100%;background:#0a0e14;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;user-select:none;-webkit-user-select:none}</style></head><body>
+<canvas id="c" aria-label="CD player"></canvas>
+<script src="../comum/base.js"></script>
+<script src="../comum/espectros.js"></script>
+<script>
+const teclas=[btn(624,842,86,80,()=>send('prev')),btn(730,842,86,80,toggle),btn(836,842,86,80,()=>send('next'))];
+tocarNaTela=(x,y)=>Math.hypot(x-500,y-414)<344;
+let giro=0,vel=0;
+function disco(img){
+  const cx=500,cy=414;
+  // rótulo com o nome da música, girando
+  g.save();g.translate(cx,cy);g.rotate(giro);
+  disc(0,0,118,'#d8dce4');
+  text(cabe(S.title||'AURORA',176,'bold 30px sans-serif'),0,-84,30,'#1e2432','center','sans-serif',false);
+  text(cabe(S.artist.toUpperCase(),150,'bold 13px sans-serif'),0,86,13,'#32384a','center','sans-serif',false);
+  g.restore();
+  g.save();g.beginPath();g.arc(cx,cy,60,0,TAU);g.clip();g.drawImage(img,cx-62,cy-62,124,124,cx-62,cy-62,124,124);g.restore();
+  // reflexos coloridos que giram com o disco
+  g.save();g.globalCompositeOperation='lighter';
+  [[0,'60,200,255'],[Math.PI,'255,90,190']].forEach(([o,c])=>{const q=g.createConicGradient(giro*1.0+o-.5,cx,cy);
+    q.addColorStop(0,'rgba('+c+',0)');q.addColorStop(.08,'rgba('+c+',.17)');q.addColorStop(.16,'rgba('+c+',0)');q.addColorStop(1,'rgba('+c+',0)');
+    g.beginPath();g.arc(cx,cy,322,0,TAU);g.arc(cx,cy,130,0,TAU,true);g.fillStyle=q;g.fill()});
+  g.restore();
+}
+let antes=performance.now();
+iniciar({fundo:'fundo.jpg'},(img,t,dur,p)=>{
+  const agora=performance.now(),dt=Math.min(.05,(agora-antes)/1000);antes=agora;
+  vel+=((S.state==='play'?1:0)-vel)*Math.min(1,dt*2);giro=(giro+dt*vel*4)%(TAU*1000);
+  disco(img.fundo);
+  text(S.n?'FAIXA '+String(S.idx+1).padStart(2,'0')+'/'+S.n:'SEM DISCO',142,850,20,'#6ef0dc','left');
+  text(fmt(t/1000),142,908,t>=6000000?38:52,'#6ef0dc','left');
+  for(let i=0;i<10;i++){const v=bands[i*3+1];for(let j=0;j<Math.round(v*9);j++){g.fillStyle='#6ef0dc';g.fillRect(410+i*16,918-j*9.5,12,7)}}
+  icones(teclas);visorVerde();
+});
+</script></body></html>

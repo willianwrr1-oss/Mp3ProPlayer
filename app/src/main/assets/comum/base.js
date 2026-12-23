@@ -3,11 +3,11 @@
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const TAU=Math.PI*2;
 const send=(n,a=0,b=0)=>{if(window.AndroidSom)window.AndroidSom.cmd(n,a,b)};
-const S={state:'stop',pos:0,dur:0,at:0,title:'',artist:'',l:0,r:0,raw:[],vol:.5,shuffle:false,repeat:0,spin:0,turn:0};
+const S={state:'stop',pos:0,dur:0,at:0,title:'',artist:'',l:0,r:0,raw:[],vol:.5,bass:0,clar:0,surr:0,idx:0,n:0,preset:'Plano',on:true,shuffle:false,repeat:0,spin:0,turn:0};
 let held=null;
 window.Som={update(u){
-  for(const k of ['title','artist','l','r','shuffle','repeat','dur'])if(u[k]!==undefined)S[k]=u[k];
-  if(u.vol!==undefined&&held!=='vol')S.vol=u.vol;
+  for(const k of ['title','artist','l','r','shuffle','repeat','dur','idx','n','preset','on'])if(u[k]!==undefined)S[k]=u[k];
+  for(const k of ['vol','bass','clar','surr'])if(u[k]!==undefined&&held!==k)S[k]=u[k];
   if(u.bands)S.raw=u.bands;
   if(u.pos!==undefined){S.pos=u.pos;S.at=performance.now()}
   if(u.play!==undefined)S.state=u.play?'play':(S.pos>0?'pause':'stop');
@@ -43,10 +43,13 @@ let tocarNaTela=null;   // cada página define a área que toca/pausa
 cv.onpointerdown=e=>{const[x,y]=pt(e);
   let z=null,best=22;for(const q of Z){const d=Math.hypot(Math.max(q.x-x,0,x-q.x-q.w),Math.max(q.y-y,0,y-q.y-q.h));if(d<best){best=d;z=q}}
   if(!z){if(tocarNaTela&&tocarNaTela(x,y))toggle();return}
-  cv.setPointerCapture(e.pointerId);if(z.drag){active=z;held=z.key;z.drag(x,y)}else{pressed=z;pressT=performance.now();z.fn()}};
-cv.onpointermove=e=>{if(!active)return;const[x,y]=pt(e);active.drag(x,y)};
+  cv.setPointerCapture(e.pointerId);if(z.drag){active=z;held=z.key;z.drag(x,y,true)}else{pressed=z;pressT=performance.now();z.fn()}};
+cv.onpointermove=e=>{if(!active)return;const[x,y]=pt(e);active.drag(x,y,false)};
 cv.onpointerup=cv.onpointercancel=()=>{active=null;setTimeout(()=>{if(!active)held=null},300)};
 
+// botão giratório: arrastar para cima aumenta
+function botao(x,y,r,key){let y0=0,v0=0;drag(x-r,y-r,r*2,r*2,key,(px,py,first)=>{if(first){y0=py;v0=S[key]}S[key]=clamp(v0+(y0-py)/220,0,1);send(key,S[key])})}
+function marca(x,y,r,v,cor,w){const a=-2.4+4.8*v;line([x+Math.sin(a)*r*.35,y-Math.cos(a)*r*.35],[x+Math.sin(a)*r*.78,y-Math.cos(a)*r*.78],w,cor)}
 // ---------- painel inferior (título, progresso, aleatório, repetir, ±10 s e volume) ----------
 const zShuffle=btn(60,1340,88,54,()=>send('shuffle'),()=>S.shuffle);
 const zRepeat=btn(162,1340,88,54,()=>send('repeat'),()=>S.repeat>0);
