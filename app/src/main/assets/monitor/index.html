@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Caixa de estúdio</title>
+<style>html,body{margin:0;height:100%;background:#0a0e14;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;user-select:none;-webkit-user-select:none}</style></head><body>
+<canvas id="c" aria-label="Caixa de estúdio"></canvas>
+<script src="../comum/base.js"></script>
+<script src="../comum/espectros.js"></script>
+<script>
+const teclas=[btn(330,896,92,52,()=>send('prev')),btn(454,896,92,52,toggle),btn(578,896,92,52,()=>send('next'))];
+tocarNaTela=(x,y)=>Math.hypot(x-500,y-610)<296;
+iniciar({fundo:'fundo.jpg'},(img,t,dur,p)=>{
+  const e=forca();cone(img.fundo,500,610,296,e);cone(img.fundo,500,188,62,(bands[20]+bands[24])*.3*(S.state==='play'));
+  for(let i=0;i<56;i++){const a=(135+i*270/55)*Math.PI/180,x=500+Math.cos(a)*316,y=610+Math.sin(a)*316,on=i<56*p;
+    if(on){g.shadowColor='#3cdcff';g.shadowBlur=12}disc(x,y,5.5,on?'#82ebff':'#22343e');g.shadowBlur=0}
+  text(fmt(t/1000),183,920,28,'#78e1fa');text(fmt(dur/1000),817,920,28,'#78e1fa');
+  icones(teclas);curva();
+});
+</script></body></html>

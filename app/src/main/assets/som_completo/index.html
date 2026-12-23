@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Som completo</title>
+<style>html,body{margin:0;height:100%;background:#0a0e14;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;user-select:none;-webkit-user-select:none}</style></head><body>
+<canvas id="c" aria-label="Som completo"></canvas>
+<script src="../comum/base.js"></script>
+<script src="../comum/espectros.js"></script>
+<script>
+['prev','play','stop','next','pause'].forEach((c,i)=>btn(272+i*84,310,74,30,()=>{send(c)},i===1?()=>S.state==='play':i===4?()=>S.state==='pause':null));
+for(let i=0;i<6;i++){const x=292+i*40;drag(x-20,416,40,180,'eq',(px,py)=>{const v=clamp((507-py)/81*12,-12,12);S.eq[i]=v;send('eq',i,v)})}
+botao(300,745,30,'bass');botao(372,745,30,'clar');botao(444,745,30,'surr');botao(678,778,66,'vol');
+const luzes=[btn(492,714,108,24,()=>send('loud'),()=>S.loud),btn(492,740,108,24,()=>send('effects'),()=>S.on),btn(492,766,108,24,()=>send('nextPreset'),()=>true)];
+drag(266,820,342,60,'seek',px=>{const f=clamp((px-284)/306,0,.999);if(S.dur){S.pos=f*S.dur;S.at=performance.now();send('seek',S.pos)}});
+tocarNaTela=(x,y)=>x<228||x>772;
+iniciar({fundo:'fundo.jpg'},(img,t,dur,p)=>{
+  const e=forca();for(const x of[122,878]){cone(img.fundo,x,290,54,e*.7);cone(img.fundo,x,550,88,e)}
+  g.save();rr(296,198,214,76,6);g.clip();
+  carretel(350,235,38-19*p,13,S.turn*5);carretel(456,235,19+19*p,13,S.turn*7);line([350,270],[456,265],3.5,'#4a2a1a');g.restore();
+  g.font='italic bold 15px serif';text(cabe(S.title||'AURORA',224,'italic bold 15px serif'),403,171,15,'#fff5e6','center','serif',false);
+  text(fmt(t/1000),646,180,t>=6000000?22:27,'#6ee1f0');
+  S.eq.forEach((v,i)=>{const x=292+i*40,y=507-v/12*81;const gr=g.createLinearGradient(0,y-9,0,y+9);gr.addColorStop(0,'#eceef2');gr.addColorStop(1,'#6e727a');g.fillStyle=gr;rr(x-13,y-9,26,18,3);g.fill();g.fillStyle='#eb3228';g.fillRect(x-11,y-1.5,22,3)});
+  leds(536,424,202,170,22);
+  text(S.on?S.preset:'EQ DESL.',690,672,18,'#6ee1f0');
+  g.fillStyle='#ff9e32';g.fillRect(286,847,300*p,6);disc(286+300*p,850,10,'#ffd9a0');
+  for(const z of luzes)disc(503,z.y+12,4,z.lit()?'#7dff96':'#24402c');
+  marca(300,745,20,S.bass,'#ff962a',4);marca(372,745,20,S.clar,'#ff962a',4);marca(444,745,20,S.surr,'#ff962a',4);marca(678,778,52,S.vol,'#ff962a',6);
+  marca(716,265,24,.4,'#ff962a',4);
+  for(const z of Z)if(z.y===310&&z.lit&&z.lit())disc(z.x+z.w/2,z.y-5,3,'#5dff8a');
+  leds(72,1132,856,126,18);
+});
+</script></body></html>

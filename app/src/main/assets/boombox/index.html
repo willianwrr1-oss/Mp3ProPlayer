@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Boombox</title>
+<style>html,body{margin:0;height:100%;background:#0a0e14;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;user-select:none;-webkit-user-select:none}</style></head><body>
+<canvas id="c" aria-label="Boombox"></canvas>
+<script src="../comum/base.js"></script>
+<script src="../comum/espectros.js"></script>
+<script>
+const teclas=[btn(312,800,120,70,()=>send('prev')),btn(440,800,120,70,toggle),btn(568,800,120,70,()=>send('next'))];
+botao(156,840,44,'bass');botao(844,840,44,'vol');
+drag(70,246,560,94,'seek',px=>{const f=clamp((px-92)/506,0,.999);if(S.dur){S.pos=f*S.dur;S.at=performance.now();send('seek',S.pos)}});
+tocarNaTela=(x,y)=>Math.hypot(x-208,y-610)<168||Math.hypot(x-792,y-610)<168||(x>414&&x<586&&y>400&&y<662);
+iniciar({fundo:'fundo.jpg'},(img,t,dur,p)=>{
+  const e=forca();cone(img.fundo,208,610,168,e);cone(img.fundo,792,610,168,e);
+  text(cabe(S.title||'AURORA',132,'italic bold 17px serif'),500,438,17,'#fff5e6','center','serif',false);
+  g.font='italic bold 13px serif';text(cabe(S.artist,132,'italic bold 13px serif'),500,482,13,'#3c425a','center','serif',false);
+  g.save();rr(428,556,144,80,40);g.clip();carretel(464,596,33-15*p,13,S.turn*5);carretel(536,596,18+15*p,13,S.turn*7);line([470,630],[530,628],4,'#4a2a1a');g.restore();
+  const x=92+506*p;g.shadowColor='#ff4632';g.shadowBlur=10;line([x,258],[x,310],3,'#ff4632');g.shadowBlur=0;
+  [vuL,vuR].forEach((v,r)=>{for(let j=0;j<18;j++){g.globalAlpha=j<v*18?1:.16;g.fillStyle=j<12?'#5af06e':j<15?'#ffbe3c':'#ff4637';g.fillRect(678+j*13.4,268+r*34,10,20)}g.globalAlpha=1});
+  text('L',660,278,13,'#c8c8cd','center','sans-serif',false);text('R',660,312,13,'#c8c8cd','center','sans-serif',false);
+  leds(408,702,184,58,12);
+  marca(156,840,32,S.bass,'#ff962a',5);marca(844,840,32,S.vol,'#ff962a',5);
+  icones(teclas);leds(72,1132,856,126,18);
+});
+</script></body></html>

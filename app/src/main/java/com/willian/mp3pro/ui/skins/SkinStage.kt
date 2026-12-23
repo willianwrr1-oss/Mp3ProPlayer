@@ -11,6 +11,10 @@ enum class PlayerSkin(val id: String, val label: String, val pagina: String) {
     AMPLIFICADOR("amp", "Amplificador com VU", "amp"),
     VALVULADO("valvulado", "Valvulado", "valvulado"),
     CD("cd", "CD player", "cd"),
+    SOM_COMPLETO("som_completo", "Som completo", "som_completo"),
+    BOOMBOX("boombox", "Boombox", "boombox"),
+    RADIO("radio", "Rádio de madeira", "radio"),
+    MONITOR("monitor", "Caixa de estúdio", "monitor"),
     SOM("som", "Aparelho de som Aurora", "som");
 
     companion object {

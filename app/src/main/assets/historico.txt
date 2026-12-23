@@ -1,3 +1,7 @@
+## 1.11.0 - 22/12/2026
+- Quatro novos visuais em tela cheia: "Som completo", "Boombox", "Rádio de madeira" e "Caixa de estúdio".
+- Alto-falantes vibram com o grave; no rádio e no boombox dá para arrastar o ponteiro do dial para avançar a música.
+
 ## 1.10.0 - 22/12/2026
 - Três novos visuais em tela cheia: "Amplificador com VU", "Valvulado" e "CD player".
 - No amplificador e no valvulado o volume é no botão giratório; no amplificador também há graves, clareza, espacial e troca de preset.

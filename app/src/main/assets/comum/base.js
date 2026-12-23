@@ -3,12 +3,13 @@
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const TAU=Math.PI*2;
 const send=(n,a=0,b=0)=>{if(window.AndroidSom)window.AndroidSom.cmd(n,a,b)};
-const S={state:'stop',pos:0,dur:0,at:0,title:'',artist:'',l:0,r:0,raw:[],vol:.5,bass:0,clar:0,surr:0,idx:0,n:0,preset:'Plano',on:true,shuffle:false,repeat:0,spin:0,turn:0};
+const S={state:'stop',pos:0,dur:0,at:0,title:'',artist:'',l:0,r:0,raw:[],vol:.5,bass:0,clar:0,surr:0,idx:0,n:0,preset:'Plano',on:true,loud:false,eq:[0,0,0,0,0,0],shuffle:false,repeat:0,spin:0,turn:0};
 let held=null;
 window.Som={update(u){
-  for(const k of ['title','artist','l','r','shuffle','repeat','dur','idx','n','preset','on'])if(u[k]!==undefined)S[k]=u[k];
+  for(const k of ['title','artist','l','r','shuffle','repeat','dur','idx','n','preset','on','loud'])if(u[k]!==undefined)S[k]=u[k];
   for(const k of ['vol','bass','clar','surr'])if(u[k]!==undefined&&held!==k)S[k]=u[k];
   if(u.bands)S.raw=u.bands;
+  if(u.eq&&held!=='eq')S.eq=u.eq;
   if(u.pos!==undefined){S.pos=u.pos;S.at=performance.now()}
   if(u.play!==undefined)S.state=u.play?'play':(S.pos>0?'pause':'stop');
 }};

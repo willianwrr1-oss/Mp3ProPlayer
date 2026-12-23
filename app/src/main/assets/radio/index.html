@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rádio de madeira</title>
+<style>html,body{margin:0;height:100%;background:#0a0e14;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;user-select:none;-webkit-user-select:none}</style></head><body>
+<canvas id="c" aria-label="Rádio de madeira"></canvas>
+<script src="../comum/base.js"></script>
+<script src="../comum/espectros.js"></script>
+<script>
+const ant=btn(368,822,64,52,()=>send('prev')),prox=btn(568,822,64,52,()=>send('next'));
+botao(214,852,60,'vol');botao(786,852,60,'bass');
+drag(176,640,648,80,'seek',px=>{const f=clamp((px-206)/588,0,.999);if(S.dur){S.pos=f*S.dur;S.at=performance.now();send('seek',S.pos)}});
+tocarNaTela=(x,y)=>Math.hypot(x-500,y-848)<56||(x>146&&x<854&&y>136&&y<540);
+let abre=0,antes=0;
+iniciar({fundo:'fundo.jpg'},(img,t,dur,p)=>{
+  text(cabe(S.title?(S.artist?S.title+'  ·  '+S.artist:S.title):'Nada tocando',620,'italic bold 22px serif'),500,636,22,'#4a2612','center','serif',false);
+  for(let i=0;i<6;i++)text(dur?fmt(dur*i/5/1000):'',206+i*117.6,710,17,'#503016','center','serif',false);
+  const x=206+588*p;line([x+5,658],[x+5,700],4,'rgba(90,50,20,.3)');line([x,654],[x,696],4,'#be1e14');
+  abre+=((S.state==='play'?forca():0)-abre)*.35;
+  const a=(14+52*(.35+.65*abre))*Math.PI/180;
+  g.shadowColor='#46ff82';g.shadowBlur=16;g.fillStyle='#82ffaa';
+  for(const s of[-1,1]){const m=-Math.PI/2+s*Math.PI/2;g.beginPath();g.moveTo(500,848);g.arc(500,848,36,m-a,m+a);g.fill()}
+  g.shadowBlur=0;disc(500,848,11,'#181a18');
+  marca(214,852,44,S.vol,'#ff962a',5);marca(786,852,44,S.bass,'#ff962a',5);
+  g.fillStyle='#202125';for(const[z,d]of[[ant,-1],[prox,1]]){const cx=z.x+32,cy=z.y+26+(isDown(z)?4:0);g.beginPath();g.moveTo(cx-8*d,cy-12);g.lineTo(cx-8*d,cy+12);g.lineTo(cx+10*d,cy);g.fill();g.fillRect(cx+(d>0?11:-15),cy-12,4,24)}
+  osciloscopio();
+});
+</script></body></html>

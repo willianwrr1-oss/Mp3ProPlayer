@@ -17,6 +17,10 @@ Player de MP3 para Android 13 ou superior que toca a pasta do OneDrive compartil
   - **Amplificador com VU**: ponteiros esquerdo e direito, botões giratórios e banco de dez medidores.
   - **Valvulado**: as válvulas brilham com os graves; osciloscópio.
   - **CD player**: disco girando com o nome da música e visor verde.
+  - **Som completo**: deck, equalizador, amplificador e caixas.
+  - **Boombox**: alto-falantes pulsando, fita girando e VU de LEDs.
+  - **Rádio de madeira**: dial com o tempo da música e olho mágico.
+  - **Caixa de estúdio**: woofer em destaque e anel de progresso.
   - **Aparelho de som Aurora**: toca-discos, deck, equalizador, osciloscópio e caixas.
 - Baixa músicas (uma a uma ou a pasta inteira) para ouvir sem internet; a aba "Baixadas" funciona sem conexão.
 - Aba "Baixadas": toque no ícone de seleção (ou segure o dedo sobre uma música) para marcar várias, use "selecionar todas" e exclua de uma vez, com confirmação.

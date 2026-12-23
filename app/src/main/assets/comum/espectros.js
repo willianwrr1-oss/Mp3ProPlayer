@@ -35,3 +35,40 @@ function osciloscopio(){
     if(ult){g.shadowColor='#3dff7a';g.shadowBlur=16}g.stroke();g.shadowBlur=0});
   g.restore();
 }
+// barras de LED de 31 faixas, em qualquer área
+function leds(X,Y,W,H,linhas){
+  const bw=W/31,h=H/linhas;
+  for(let i=0;i<31;i++){
+    for(let j=0;j<linhas;j++){const u=j/linhas;g.globalAlpha=j<bands[i]*linhas?1:.13;g.fillStyle=u<.6?'#2deb69':u<.82?'#ffc82d':'#ff4132';
+      g.fillRect(X+i*bw+1,Y+H-(j+1)*h+.6,bw-2,h-1.4)}
+    g.globalAlpha=1;g.fillStyle='#f2fff9';g.fillRect(X+i*bw+1,Y+H-peaks[i]*H-2,bw-2,2.5);
+  }
+}
+function curva(){
+  const X=72,Y=1132,W=856,H=126;
+  g.lineWidth=1;g.strokeStyle='rgba(90,130,200,.2)';g.beginPath();for(let j=0;j<=4;j++){g.moveTo(X,Y+j*H/4);g.lineTo(X+W,Y+j*H/4)}g.stroke();
+  const pts=a=>Array.from(a,(v,i)=>[X+i*W/30,Y+H-v*(H-6)]);
+  const traco=p=>{g.moveTo(...p[0]);for(let i=1;i<30;i++)g.quadraticCurveTo(...p[i],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);g.lineTo(...p[30])};
+  const p=pts(bands),gr=g.createLinearGradient(0,Y,0,Y+H);gr.addColorStop(0,'rgba(90,170,255,.75)');gr.addColorStop(1,'rgba(30,70,150,.15)');
+  g.beginPath();traco(p);g.lineTo(X+W,Y+H);g.lineTo(X,Y+H);g.fillStyle=gr;g.fill();
+  g.beginPath();traco(p);g.lineWidth=3;g.strokeStyle='#bfe2ff';g.shadowColor='#5aa9ff';g.shadowBlur=10;g.stroke();g.shadowBlur=0;
+  g.beginPath();traco(pts(peaks));g.lineWidth=1.5;g.strokeStyle='#ffaa5a';g.stroke();
+}
+// alto-falante: amplia o cone do próprio fundo conforme o grave
+let graveMedia=0;
+function forca(){const k=(bands[0]+bands[1]+bands[2]+bands[3])/4;graveMedia+=(k*k-graveMedia)*.5;return S.state==='play'?clamp(graveMedia*1.5,0,1):0}
+function cone(img,x,y,r,e){
+  const R=r*.66,k=1+e*.09,dy=Math.sin(performance.now()/1000*88+y)*e*2.2;
+  g.save();g.beginPath();g.arc(x,y,r*.82,0,TAU);g.clip();g.beginPath();g.arc(x,y+dy,R*k,0,TAU);g.clip();
+  g.drawImage(img,x-R,y-R,R*2,R*2,x-R*k,y+dy-R*k,R*2*k,R*2*k);g.restore();
+  if(e>.05){g.beginPath();g.arc(x,y+dy,R*k+1,0,TAU);g.lineWidth=2+e*4;g.strokeStyle='rgba(0,0,0,'+Math.min(.6,e*.6)+')';g.stroke();
+    g.beginPath();g.arc(x,y+dy,r*(.74+.04*e),-2.7,-.9);g.lineWidth=2.5;g.strokeStyle='rgba(220,228,240,'+e*.45+')';g.stroke()}
+}
+// carretel de fita com dentes, para os toca-fitas
+function carretel(x,y,r,cubo,ang){
+  disc(x,y,r,'#5c3620');for(let q=r-3;q>cubo+2;q-=3){g.beginPath();g.arc(x,y,q,0,TAU);g.lineWidth=1;g.strokeStyle='#73482a';g.stroke()}
+  g.beginPath();g.arc(x,y,r-2,ang,ang+1.1);g.lineWidth=3;g.strokeStyle='#b0784e';g.stroke();
+  disc(x,y,cubo,'#e8eaee');disc(x,y,cubo*.66,'#101012');
+  for(let k=0;k<3;k++){const a=ang+k*TAU/3;line([x,y],[x+Math.cos(a)*cubo*.7,y+Math.sin(a)*cubo*.7],cubo*.3,'#f0f1f4')}
+  disc(x+Math.cos(ang+1.05)*cubo*.83,y+Math.sin(ang+1.05)*cubo*.83,cubo*.13,'#d2281e');
+}
