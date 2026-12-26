@@ -40,8 +40,15 @@ class OneDriveClient private constructor(val shareUrl: String) {
     private val lrcCache = ConcurrentHashMap<String, String>()
     private val listedAt = ConcurrentHashMap<String, Long>()
 
+    /** Código de cada subpasta: o serviço novo não aceita o caminho por nome. */
+    private class FolderRef(val driveId: String, val itemId: String)
+    private val folderRefs = ConcurrentHashMap<String, FolderRef>()
+
     private var token: String? = null
     private var tokenAt = 0L
+
+    /** Token que já abriu o link: só com ele as subpastas são liberadas. */
+    @Volatile private var openedWith: String? = null
 
     companion object {
         const val SCHEME = "onedrive"
@@ -51,7 +58,9 @@ class OneDriveClient private constructor(val shareUrl: String) {
         private const val BADGER_APP_UUID = "5cbed6ac-a083-4e14-b191-b4ba07653de2"
         private const val BADGER_URL = "https://api-badgerp.svc.ms/v1.0/token"
         private const val PERSONAL_API = "https://my.microsoftpersonalcontent.com/_api/v2.0/shares"
+        private const val PERSONAL_DRIVES = "https://my.microsoftpersonalcontent.com/_api/v2.0/drives"
         private const val ONEDRIVE_API = "https://api.onedrive.com/v1.0/shares"
+        private const val ONEDRIVE_DRIVES = "https://api.onedrive.com/v1.0/drives"
         private const val UA =
             "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) " +
                 "Chrome/120.0 Mobile Safari/537.36"
@@ -184,9 +193,17 @@ class OneDriveClient private constructor(val shareUrl: String) {
             val o = arr.getJSONObject(i)
             val name = o.optString("name")
             if (name.isEmpty()) continue
-            val isFolder = o.has("folder")
+            // atalho para pasta de outro lugar: os dados ficam em "remoteItem"
+            val target = o.optJSONObject("remoteItem") ?: o
+            val isFolder = o.has("folder") || target.has("folder")
             val ext = name.substringAfterLast('.', "").lowercase()
             val entryPath = if (path.isEmpty()) name else "$path/$name"
+            if (isFolder) {
+                val id = target.optString("id")
+                val drive = target.optJSONObject("parentReference")?.optString("driveId").orEmpty()
+                    .ifEmpty { id.substringBefore('!', "") }
+                if (id.isNotEmpty() && drive.isNotEmpty()) folderRefs[entryPath] = FolderRef(drive, id)
+            }
             if (!isFolder && ext == "lrc") {
                 val dl = o.optString("@content.downloadUrl")
                     .ifEmpty { o.optString("@microsoft.graph.downloadUrl") }
@@ -262,14 +279,43 @@ class OneDriveClient private constructor(val shareUrl: String) {
         private val base = "$PERSONAL_API/u!$redeem"
 
         override fun list(path: String): List<RemoteEntry> {
-            val enc = encodePath(path)
-            val primeira = if (enc.isEmpty()) "$base/driveitem/children" else "$base/driveitem:/$enc:/children"
-            return try {
-                collect(primeira, path)
-            } catch (e: IOException) {
-                if (enc.isEmpty()) throw e
-                collect("$base/root:/$enc:/children", path)
+            if (path.isEmpty()) {
+                val result = collect("$base/driveitem/children", "")
+                openedWith = token
+                return result
             }
+            val ref = refOf(path)
+            val item = "${Uri.encode(ref.driveId)}/items/${Uri.encode(ref.itemId)}/children"
+            return try {
+                open(force = false)
+                collect("$PERSONAL_DRIVES/$item", path)
+            } catch (e: IOException) {
+                // o acesso pode ter sido renovado no meio: abre o link de novo e tenta mais uma vez
+                try {
+                    open(force = true)
+                    collect("$PERSONAL_DRIVES/$item", path)
+                } catch (e2: IOException) {
+                    try {
+                        collect("$ONEDRIVE_DRIVES/$item", path)
+                    } catch (e3: IOException) {
+                        throw IOException("subpasta: ${e2.message}; reserva: ${e3.message}")
+                    }
+                }
+            }
+        }
+
+        /** Abre o link com o token atual, o que libera as subpastas para ele. */
+        private fun open(force: Boolean) {
+            if (!force && openedWith != null && openedWith == badgerToken(force = false)) return
+            badgerGet("$base/driveitem")
+            openedWith = token
+        }
+
+        /** Código da subpasta; se ainda não é conhecido, lê as pastas acima dela. */
+        private fun refOf(path: String): FolderRef {
+            folderRefs[path]?.let { return it }
+            list(path.substringBeforeLast('/', ""))
+            return folderRefs[path] ?: throw IOException("subpasta não encontrada")
         }
 
         private fun collect(start: String, path: String): List<RemoteEntry> {

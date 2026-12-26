@@ -63,7 +63,8 @@ fun LibraryScreen(
     onOpenAbout: () -> Unit,
     onShowDownloads: () -> Unit,
     updateBadge: Boolean = false,
-    onOpenUpdate: () -> Unit = {}
+    onOpenUpdate: () -> Unit = {},
+    onOpenDefault: () -> Unit = {}
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val lib by vm.library.collectAsStateWithLifecycle()
@@ -122,6 +123,14 @@ fun LibraryScreen(
                             onClick = {
                                 menuOpen = false
                                 onOpenUpdate()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Player padrão") },
+                            leadingIcon = { Icon(Icons.Filled.MusicNote, contentDescription = null) },
+                            onClick = {
+                                menuOpen = false
+                                onOpenDefault()
                             }
                         )
                         DropdownMenuItem(

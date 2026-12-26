@@ -3,6 +3,7 @@ package com.willian.mp3pro
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.willian.mp3pro.data.AppPrefs
@@ -12,11 +13,13 @@ import com.willian.mp3pro.data.LocalTrack
 import com.willian.mp3pro.data.OneDriveClient
 import com.willian.mp3pro.data.OneDriveException
 import com.willian.mp3pro.data.Offline
+import com.willian.mp3pro.data.OpenAudio
 import com.willian.mp3pro.data.RemoteEntry
 import com.willian.mp3pro.data.SafCrumb
 import com.willian.mp3pro.data.SafLibrary
 import com.willian.mp3pro.data.SafRoot
 import com.willian.mp3pro.player.PlayerController
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -123,6 +126,41 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val songs = entries.filter { !it.isFolder }
         val index = songs.indexOfFirst { it.path == entry.path }
         if (index >= 0) player.playQueue(songs, index)
+    }
+
+    // ------------------------------------------------------------------ músicas abertas por outros apps
+
+    private var openJob: Job? = null
+    private val _showPlayer = MutableStateFlow(false)
+
+    /** Pede à tela para abrir o player; a tela confirma com [playerShown]. */
+    val showPlayer: StateFlow<Boolean> = _showPlayer.asStateFlow()
+
+    fun playerShown() {
+        _showPlayer.value = false
+    }
+
+    /** Toca a música que outro app mandou abrir. */
+    fun openExternal(uri: Uri, mime: String?) {
+        openJob?.cancel()
+        openJob = viewModelScope.launch {
+            // arquivo grande ou na nuvem: avisa que está a caminho
+            val notice = launch {
+                delay(800)
+                Toast.makeText(getApplication(), "Abrindo a música…", Toast.LENGTH_SHORT).show()
+            }
+            try {
+                val opened = OpenAudio.resolve(getApplication(), uri, mime)
+                player.playQueue(opened.queue, opened.index)
+                _showPlayer.value = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Toast.makeText(getApplication(), "Não foi possível abrir esta música.", Toast.LENGTH_LONG).show()
+            } finally {
+                notice.cancel()
+            }
+        }
     }
 
     fun download(entry: RemoteEntry) {

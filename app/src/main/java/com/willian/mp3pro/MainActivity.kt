@@ -1,6 +1,7 @@
 package com.willian.mp3pro
 
 import android.Manifest
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.willian.mp3pro.data.AppPrefs
+import com.willian.mp3pro.data.DefaultPlayer
 import com.willian.mp3pro.lyrics.LyricsJobs
 import com.willian.mp3pro.lyrics.LyricsStore
 import com.willian.mp3pro.lyrics.WhisperEngine
@@ -38,6 +40,7 @@ import com.willian.mp3pro.lyrics.WhisperModel
 import com.willian.mp3pro.lyrics.WhisperSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.willian.mp3pro.ui.AboutDialog
+import com.willian.mp3pro.ui.DefaultPlayerDialog
 import com.willian.mp3pro.ui.DownloadsScreen
 import com.willian.mp3pro.ui.EqualizerScreen
 import com.willian.mp3pro.ui.LibraryScreen
@@ -64,6 +67,22 @@ class MainActivity : ComponentActivity() {
                 AppRoot(vm)
             }
         }
+        // Só na primeira criação: ao girar a tela ou voltar pelos recentes, não toca de novo.
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromRecents) handleOpen(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleOpen(intent)
+    }
+
+    /** Outro app pediu para abrir uma música com este player. */
+    private fun handleOpen(intent: Intent) {
+        if (intent.action != Intent.ACTION_VIEW) return
+        if (intent.hasExtra(DefaultPlayer.EXTRA_SETUP)) return // veio da tela "Player padrão"
+        val uri = intent.data ?: return
+        vm.openExternal(uri, intent.type)
     }
 
     override fun onResume() {
@@ -80,8 +99,19 @@ private fun AppRoot(vm: MainViewModel) {
     var showSettings by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
     var showUpdate by remember { mutableStateOf(false) }
+    var showDefault by remember { mutableStateOf(false) }
     val shareUrl by vm.shareUrl.collectAsStateWithLifecycle()
     val upd by Updater.ui.collectAsStateWithLifecycle()
+
+    // Música aberta por outro app: vai direto para o player.
+    val openPlayer by vm.showPlayer.collectAsStateWithLifecycle()
+    LaunchedEffect(openPlayer) {
+        if (openPlayer) {
+            showUpdate = false
+            showPlayer = true
+            vm.playerShown()
+        }
+    }
 
     // Android 13+: pede permissão para mostrar a notificação de reprodução.
     val notificationPermission = rememberLauncherForActivityResult(
@@ -152,7 +182,8 @@ private fun AppRoot(vm: MainViewModel) {
                         onOpenAbout = { showAbout = true },
                         onShowDownloads = { tab = 1 },
                         updateBadge = upd.hasNew,
-                        onOpenUpdate = { showUpdate = true }
+                        onOpenUpdate = { showUpdate = true },
+                        onOpenDefault = { showDefault = true }
                     )
                     1 -> DownloadsScreen(vm)
                     2 -> LocalScreen(vm)
@@ -172,6 +203,10 @@ private fun AppRoot(vm: MainViewModel) {
 
     if (showAbout) {
         AboutDialog(onDismiss = { showAbout = false })
+    }
+
+    if (showDefault) {
+        DefaultPlayerDialog(onDismiss = { showDefault = false })
     }
 
     if (showSettings) {

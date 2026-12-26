@@ -34,6 +34,9 @@ data class PlayerUi(
 class PlayerController(private val context: Context) {
 
     private var controller: MediaController? = null
+
+    /** Fila pedida antes de o player conectar (app aberto por uma música de outro app). */
+    private var pending: Pair<List<RemoteEntry>, Int>? = null
     private val _ui = MutableStateFlow(PlayerUi())
     val ui: StateFlow<PlayerUi> = _ui.asStateFlow()
 
@@ -55,6 +58,10 @@ class PlayerController(private val context: Context) {
             try {
                 controller = future.get().also { it.addListener(listener) }
                 sync()
+                pending?.let { (entries, index) ->
+                    pending = null
+                    playQueue(entries, index)
+                }
             } catch (e: Exception) {
                 _ui.value = _ui.value.copy(error = "Falha ao conectar ao player.")
             }
@@ -95,7 +102,11 @@ class PlayerController(private val context: Context) {
     }
 
     fun playQueue(entries: List<RemoteEntry>, startIndex: Int) {
-        val c = controller ?: return
+        val c = controller
+        if (c == null) {
+            pending = entries to startIndex
+            return
+        }
         val items = entries.mapNotNull { toMediaItem(it) }
         if (items.isEmpty()) return
         // Mantém o índice correto caso algum item tenha sido descartado.

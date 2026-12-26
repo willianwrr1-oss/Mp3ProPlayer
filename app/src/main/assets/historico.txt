@@ -1,3 +1,11 @@
+## 1.14.1 - 26/12/2026
+- Corrigido: as subpastas da pasta do OneDrive agora abrem e mostram as músicas (antes davam erro 400).
+
+## 1.14.0 - 26/12/2026
+- O app aparece em "Abrir com" e pode ser o player padrão de músicas do Android.
+- Novo item "Player padrão" no menu da aba OneDrive: mostra quem abre MP3, M4A, FLAC, WAV e OGG e leva à escolha do Android.
+- Ao abrir uma música por outro app, o player já começa a tocar. Se ela está no celular, as outras da mesma pasta entram na fila.
+
 ## 1.13.0 - 22/12/2026
 - Mais fontes de letras: a letra que vem no próprio arquivo (MP3, FLAC e M4A), o arquivo .lrc de mesmo nome na pasta do OneDrive ou do celular, Better Lyrics e KuGou.
 - A letra do arquivo tem prioridade. Todas as fontes passam pela conferência de duração, e as da internet também pela de título e artista.

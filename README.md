@@ -76,6 +76,14 @@ Por ser um recurso não documentado, a Microsoft pode mudá-lo no futuro. O plan
 
 Os links de download do OneDrive expiram em cerca de uma hora, por isso o app pede um link novo na hora de tocar ou baixar cada música.
 
+## Player padrão de músicas
+
+No menu ⋮ da aba OneDrive, abra **Player padrão**. Em cada formato, toque em **Definir**, escolha MP3 Pro Player e depois **Sempre**. Se outro app já for o padrão, **Liberar** abre as configurações dele: limpe os padrões e volte. O Android exige essa escolha; nenhum app pode se definir sozinho.
+
+Também dá para escolher em um gerenciador de arquivos, tocando na música e usando "Abrir com".
+
+Para montar a fila com as outras músicas da pasta, o app precisa da permissão "Música e áudio" (aba Celular). Sem ela, ou em anexos de mensagens e arquivos da nuvem, toca só a música aberta, a partir de uma cópia temporária que é trocada na próxima vez.
+
 ## Letra da música
 
 No player, o ícone de letra (ao lado do de tema) troca a imagem do tocador pelo painel de letra.

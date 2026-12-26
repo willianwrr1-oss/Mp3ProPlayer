@@ -8,6 +8,7 @@ import android.provider.MediaStore
 import com.willian.mp3pro.data.Http
 import com.willian.mp3pro.data.Offline
 import com.willian.mp3pro.data.OneDriveClient
+import com.willian.mp3pro.data.OpenAudio
 import okhttp3.Request
 import java.io.InputStream
 
@@ -40,6 +41,7 @@ object FileLyrics {
 
     private fun beside(context: Context, id: String): List<LyricLine>? {
         val bytes = when {
+            id.startsWith(OpenAudio.PREFIX) -> null
             id.startsWith("local:") -> null // o Android não deixa ler o arquivo vizinho
             id.startsWith("content://") -> {
                 val uri = Uri.parse(id)
@@ -55,6 +57,9 @@ object FileLyrics {
     private fun inside(context: Context, id: String): List<LyricLine>? {
         fun open(uri: Uri): InputStream? = context.contentResolver.openInputStream(uri)
         if (id.startsWith("content://")) return open(Uri.parse(id))?.use { TagLyrics.read(it) }
+        if (id.startsWith(OpenAudio.PREFIX)) {
+            return OpenAudio.fileOf(context, id)?.inputStream()?.use { TagLyrics.read(it) }
+        }
         if (id.startsWith("local:")) {
             val num = id.removePrefix("local:").toLongOrNull() ?: return null
             val uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, num)
